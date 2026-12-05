@@ -75,7 +75,7 @@ function Core:OnEvent(event, ...)
         ns.Options:RegisterCategory()
         ns.MinimapButton:Create()
         ns.SecureActions:RefreshAll()
-        ns.Buttons:Refresh()
+        ns.Buttons:Refresh(true)
         ns.MinimapButton:RefreshVisibility()
         self:Print(ns.L.READY)
     elseif event == "PLAYER_ENTERING_WORLD" then

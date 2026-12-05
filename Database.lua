@@ -22,11 +22,21 @@ local function validChoice(value, fallback)
     return ns.ApiCompat:IsRogue() and fallback or ns.SharpeningData.AUTO_KEY
 end
 
+local function validHands(value)
+    if value == "BOTH" or value == "MAIN" or value == "OFF" then return value end
+    return ns.Defaults.hands
+end
+
 function Database:Initialize(saved)
     saved = type(saved) == "table" and saved or {}
     local clicks = type(saved.clicks) == "table" and saved.clicks or {}
     local position = type(saved.position) == "table" and saved.position or {}
     local defaults = ns.Defaults
+    local hands = validHands(saved.hands)
+    -- Older profiles used BOTH for the default display mode.
+    if hands == "BOTH" and (tonumber(saved.schemaVersion) or 0) < 5 then
+        hands = defaults.hands
+    end
 
     self.data = {
         schemaVersion = ns.Constants.SCHEMA_VERSION,
@@ -44,7 +54,7 @@ function Database:Initialize(saved)
         scale = clamp(saved.scale, ns.Ranges.scale, defaults.scale),
         textSize = clamp(saved.textSize, ns.Ranges.textSize, defaults.textSize),
         orientation = saved.orientation == "VERTICAL" and "VERTICAL" or "HORIZONTAL",
-        hands = (saved.hands == "MAIN" or saved.hands == "OFF") and saved.hands or "BOTH",
+        hands = hands,
         showMinimap = saved.showMinimap ~= false,
         showSettingsIcon = saved.showSettingsIcon ~= false,
         showHandLabels = saved.showHandLabels ~= false,
@@ -93,7 +103,7 @@ function Database:Set(key, value)
     elseif key == "orientation" then
         value = value == "VERTICAL" and "VERTICAL" or "HORIZONTAL"
     elseif key == "hands" then
-        value = (value == "MAIN" or value == "OFF") and value or "BOTH"
+        value = validHands(value)
     elseif key == "showMinimap" or key == "showSettingsIcon" or key == "showHandLabels" or key == "soundAlerts" then
         value = value and true or false
     elseif key == "minimapAngle" then

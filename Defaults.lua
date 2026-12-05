@@ -1,7 +1,7 @@
 local addonName, ns = ...
 
 ns.Constants = {
-    SCHEMA_VERSION = 4,
+    SCHEMA_VERSION = 5,
     MAIN_HAND_SLOT = 16,
     OFF_HAND_SLOT = 17,
     BUTTON_SIZE = 48,
@@ -26,7 +26,7 @@ ns.Defaults = {
     scale = 1.0,
     textSize = 13,
     orientation = "HORIZONTAL",
-    hands = "BOTH",
+    hands = "AUTO",
     showMinimap = true,
     showSettingsIcon = true,
     showHandLabels = true,

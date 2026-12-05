@@ -206,9 +206,7 @@ function ApiCompat:IsEquippedWeapon(itemID)
         or itemID == GetInventoryItemID("player", ns.Constants.OFF_HAND_SLOT)
 end
 
-function ApiCompat:GetWeaponStoneKind(slotID)
-    local itemID = type(GetInventoryItemID) == "function" and GetInventoryItemID("player", slotID)
-    if not itemID then return nil end
+local function getItemClass(itemID)
     local classID, subclassID
     if C_Item and type(C_Item.GetItemInfoInstant) == "function" then
         classID, subclassID = select(6, C_Item.GetItemInfoInstant(itemID))
@@ -222,6 +220,23 @@ function ApiCompat:GetWeaponStoneKind(slotID)
             classID, subclassID = select(12, GetItemInfo(itemID))
         end
     end
+    return classID, subclassID
+end
+
+function ApiCompat:HasEquippedWeapon(slotID)
+    if type(GetInventoryItemID) ~= "function" then return true end
+    local itemID = GetInventoryItemID("player", slotID)
+    if not itemID then return false end
+    local classID = getItemClass(itemID)
+    if not classID then self:RequestItemData(itemID) end
+    -- Keep occupied slots visible until the client can identify the item.
+    return not classID or classID == 2
+end
+
+function ApiCompat:GetWeaponStoneKind(slotID)
+    local itemID = type(GetInventoryItemID) == "function" and GetInventoryItemID("player", slotID)
+    if not itemID then return nil end
+    local classID, subclassID = getItemClass(itemID)
     if not classID then self:RequestItemData(itemID) end
     if classID ~= 2 then return nil end
     if subclassID == 4 or subclassID == 5 or subclassID == 10 or subclassID == 13 then

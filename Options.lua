@@ -200,7 +200,9 @@ function Options:Create()
     local appearance = panel(frame, nil, 338, 591, 764, -104)
     text(appearance, ns.L.APPEARANCE, 18, -17, 300, "GameFontNormalLarge")
     frame.hands = dropdown(appearance, ns.L.VISIBLE_HANDS, -60, 150, {
-        { value = "BOTH", label = ns.L.BOTH_HANDS }, { value = "MAIN", label = ns.L.MAIN_HAND_ONLY },
+        { value = "AUTO", label = ns.L.AUTO_VISIBLE_WEAPONS },
+        { value = "BOTH", label = ns.L.BOTH_HANDS },
+        { value = "MAIN", label = ns.L.MAIN_HAND_ONLY },
         { value = "OFF", label = ns.L.OFF_HAND_ONLY },
     }, function() return ns.Database:Get("hands") end,
     function(value) ns.Database:Set("hands", value); ns.Buttons:ApplyLayout() end)

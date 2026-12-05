@@ -147,7 +147,10 @@ function Buttons:CreateButton(name, slotID, slotLabel)
             GameTooltip:Hide()
         end
     end)
-    button:SetScript("OnHide", function(self) self.hovered = false end)
+    button:SetScript("OnHide", function(self)
+        self.hovered = false
+        if GameTooltip and GameTooltip:IsOwned(self) then GameTooltip:Hide() end
+    end)
     button:SetScript("PostClick", function(self, mouseButton)
         local bind = ns.Bindings:Current(mouseButton)
         if not self.availableItems[bind] then
@@ -249,7 +252,6 @@ function Buttons:Create()
     end)
     self.moveControls:Hide()
 
-    self:ApplyLayout()
     self:ApplyTextStyle()
     self:ApplyPosition()
     self:SetUnlocked(false)
@@ -257,7 +259,15 @@ function Buttons:Create()
     return self.anchor
 end
 
-function Buttons:ApplyLayout()
+local function visibleHands()
+    local hands = ns.Database:Get("hands")
+    if hands == "BOTH" then return true, true end
+    if hands == "MAIN" then return true, false end
+    if hands == "OFF" then return false, true end
+    return ns.ApiCompat:HasEquippedWeapon(C.MAIN_HAND_SLOT), ns.ApiCompat:HasEquippedWeapon(C.OFF_HAND_SLOT)
+end
+
+function Buttons:ApplyLayout(showMain, showOff)
     if ns.ApiCompat:IsCombatLocked() then
         self.layoutPending = true
         return
@@ -280,13 +290,13 @@ function Buttons:ApplyLayout()
     else
         self.settingsButton:Hide()
     end
-    local hands = ns.Database:Get("hands")
-    if hands == "OFF" then self.mainButton:Hide() else self.mainButton:Show() end
-    if hands == "MAIN" then self.offButton:Hide() else self.offButton:Show() end
-    if hands == "MAIN" or hands == "OFF" then
+    if showMain == nil then showMain, showOff = visibleHands() end
+    if showMain then self.mainButton:Show() else self.mainButton:Hide() end
+    if showOff then self.offButton:Show() else self.offButton:Hide() end
+    if not (showMain and showOff) then
         self.anchor:SetSize(size, size)
-        local visible = hands == "MAIN" and self.mainButton or self.offButton
-        visible:SetPoint("CENTER", self.anchor, "CENTER")
+        if showMain then self.mainButton:SetPoint("CENTER", self.anchor, "CENTER") end
+        if showOff then self.offButton:SetPoint("CENTER", self.anchor, "CENTER") end
     elseif ns.Database:Get("orientation") == "VERTICAL" then
         local verticalGap = (textSize * 2) + 7
         self.anchor:SetSize(size, (size * 2) + verticalGap)
@@ -533,12 +543,15 @@ function Buttons:Refresh(resetIdentity, quiet)
     if resetIdentity then
         self.mainButton.nextIdentityScan = 0
         self.offButton.nextIdentityScan = 0
+        local showMain, showOff = visibleHands()
+        if showMain ~= self.mainButton:IsShown() or showOff ~= self.offButton:IsShown() then
+            self:ApplyLayout(showMain, showOff)
+        end
     end
     local mainReminder = self:RefreshButton(self.mainButton)
     local offReminder = self:RefreshButton(self.offButton)
-    local hands = ns.Database:Get("hands")
     if not quiet and ns.Database:Get("soundAlerts")
-        and ((hands ~= "OFF" and mainReminder) or (hands ~= "MAIN" and offReminder)) then
+        and ((self.mainButton:IsShown() and mainReminder) or (self.offButton:IsShown() and offReminder)) then
         self:PlayPoisonReminder()
     end
     self:UpdateTimer()
@@ -552,12 +565,13 @@ local function hasRunningTimer(state)
     return state and state.hasEnchant and state.hasExpirationTime and state.expirationMS > 0 or false
 end
 
+local function hasVisibleTimer(button)
+    local state = button.state
+    return button:IsShown() and state and (hasRunningTimer(state) or hasRunningTimer(state.secondaryStone)) or false
+end
+
 function Buttons:UpdateTimer()
-    local main = self.mainButton.state
-    local off = self.offButton.state
-    local hands = ns.Database:Get("hands")
-    local active = (hands ~= "OFF" and (hasRunningTimer(main) or hasRunningTimer(main.secondaryStone)))
-        or (hands ~= "MAIN" and (hasRunningTimer(off) or hasRunningTimer(off.secondaryStone)))
+    local active = hasVisibleTimer(self.mainButton) or hasVisibleTimer(self.offButton)
     if active ~= self.timerActive then
         self.timerActive = active
         self.elapsed = 0

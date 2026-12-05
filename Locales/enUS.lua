@@ -34,6 +34,7 @@ ns.L = {
     PLAY_SOUND = "Play",
     HEALTHY_POISON_OPACITY = "Healthy poison opacity",
     VISIBLE_HANDS = "Visible weapons",
+    AUTO_VISIBLE_WEAPONS = "Automatic",
     BOTH_HANDS = "Both hands",
     MAIN_HAND_ONLY = "Main hand only",
     OFF_HAND_ONLY = "Off hand only",

@@ -538,8 +538,61 @@ assert(not anchor.scripts.OnUpdate)
 selectOption(settings.hands, "OFF")
 assert(anchor.scripts.OnUpdate and ns.Buttons.offButton.timeText.text == "3m")
 StaticPopupDialogs.SIMPLEPOISONS_CONFIRM_RESET.OnAccept()
-assert(ns.Database:Get("hands") == "BOTH" and main:IsShown() and ns.Buttons.offButton:IsShown())
+assert(ns.Database:Get("hands") == "AUTO" and main:IsShown() and ns.Buttons.offButton:IsShown())
 print("Warrior stone clicks, one-hand geometry, persistence, combat deferral and visible timers passed")
+
+do
+    local getItemID, getItemInfoInstant = GetInventoryItemID, GetItemInfoInstant
+    local equipped = { [16] = 100, [17] = 101 }
+    local shieldLoaded = false
+    local off = ns.Buttons.offButton
+    GetInventoryItemID = function(_, slot) return equipped[slot] end
+    GetItemInfoInstant = function(id)
+        if id == 103 and not shieldLoaded then return end
+        local shield = id == 102 or id == 103
+        return id, nil, nil, nil, nil, shield and 4 or 2, shield and 6 or 7
+    end
+    assert(settings.hands.text == ns.L.AUTO_VISIBLE_WEAPONS)
+    assert(main:IsShown() and off:IsShown())
+    combat = true
+    equipped[17] = nil
+    ns.Core:OnEvent("PLAYER_EQUIPMENT_CHANGED", 17)
+    assert(ns.Buttons.layoutPending and off:IsShown())
+    combat = false
+    ns.Core:OnEvent("PLAYER_REGEN_ENABLED")
+    assert(main:IsShown() and not off:IsShown() and anchor.width == 48)
+    assert(not anchor.scripts.OnUpdate, "the hidden off-hand timer must stop polling")
+    equipped[17] = 102
+    ns.Core:OnEvent("PLAYER_EQUIPMENT_CHANGED", 17)
+    assert(not off:IsShown(), "a shield is not a second weapon")
+    equipped[17] = 103
+    ns.Core:OnEvent("PLAYER_EQUIPMENT_CHANGED", 17)
+    assert(off:IsShown(), "an occupied slot stays visible while its item data loads")
+    shieldLoaded = true
+    ns.Core:OnEvent("ITEM_DATA_LOAD_RESULT", 103, true)
+    assert(not off:IsShown(), "the loaded shield is hidden without another equipment change")
+    equipped[16] = nil
+    equipped[17] = 101
+    ns.Core:OnEvent("UNIT_INVENTORY_CHANGED", "player")
+    assert(not main:IsShown() and off:IsShown() and off.point[1] == "CENTER")
+    equipped[17] = nil
+    ns.Core:OnEvent("PLAYER_EQUIPMENT_CHANGED", 17)
+    assert(not main:IsShown() and not off:IsShown() and gear:IsShown())
+    selectOption(settings.hands, "BOTH")
+    assert(settings.hands.text == ns.L.BOTH_HANDS)
+    assert(main:IsShown() and off:IsShown() and anchor.width == 101)
+    assert(ns.Database:Initialize(SimplePoisonsDB).hands == "BOTH")
+    equipped[16] = 100
+    equipped[17] = 102
+    ns.Core:OnEvent("PLAYER_EQUIPMENT_CHANGED", 17)
+    assert(main:IsShown() and off:IsShown(), "manual Both hands ignores equipment changes")
+    selectOption(settings.hands, "AUTO")
+    assert(main:IsShown() and not off:IsShown() and anchor.width == 48)
+    GetInventoryItemID, GetItemInfoInstant = getItemID, getItemInfoInstant
+    ns.Core:OnEvent("PLAYER_EQUIPMENT_CHANGED", 16)
+    assert(main:IsShown() and off:IsShown() and anchor.width == 101)
+end
+print("Automatic hand visibility: equipment, shields, cold data, layout, timers and combat deferral passed")
 
 -- Auto choices rebind on bag events, preserving the real bound item in combat.
 counts[12404], counts[7964], counts[2862] = 2, 3, 4

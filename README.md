@@ -102,10 +102,12 @@ Elemental item ID is supported; Blackfathom and the alternate Consecrated item
 are selectable on Season of Discovery only. A database record does not imply
 that an event item can currently be obtained.
 
-Under Appearance → Visible weapons choose Both hands, Main hand only, or
-Off hand only. One-hand mode also works with a tank's weapon and shield or a
-two-handed weapon, and the choice survives `/reload`. The addon and minimap
-button are available to Warriors and other classes. Only Rogues see poison
+Under Appearance → Visible weapons, Automatic is the default and shows one
+button per equipped weapon. Equipment changes made in combat update the layout
+when combat ends. Both hands always shows both buttons. Main hand only and Off
+hand only are also available, and your choice survives `/reload`.
+The addon and minimap button are available to Warriors and other classes.
+Only Rogues see poison
 choices; other classes start with Auto: max damage, including when migrating
 old poison defaults. Existing explicit stone selections stay saved. Explicit stone selections keep their strength when stock runs out. Choose
 `Weapon Stone (Auto: max damage)` to select the strongest stocked stone
@@ -137,7 +139,7 @@ inventory and character events refresh idle buttons.
 
 ## Status
 
-SimplePoisons 0.4.1 supports Classic Era, Hardcore, Burning Crusade Classic
+SimplePoisons 0.4.2 supports Classic Era, Hardcore, Burning Crusade Classic
 2.5.6, and WoW Forever 1.60.1. Every client uses secure buttons for application
 through your click or key press. Automated tests cover the display, bindings,
 saved settings, and per-client APIs. In-game verification of the new gamepad

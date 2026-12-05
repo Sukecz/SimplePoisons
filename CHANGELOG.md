@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.2
+
+- Show one button per equipped weapon by default. A two-handed weapon or a weapon paired with a shield shows one button. Equipment changes made in combat update the layout when combat ends.
+- Choose **Both hands** under **Appearance → Visible weapons** to always show two buttons. **Main hand only** and **Off hand only** are also available. Existing profiles using the previous two-hand default switch to **Automatic**.
+
 ## 0.4.1
 
 - Reduce SimplePoisons' overhead during Auctionator full scans. Item data events refresh weapon buttons only when a supported poison, stone, or equipped weapon finishes loading. Events received together share one refresh.
