@@ -114,6 +114,31 @@ function ApiCompat:RequestItemData(itemID)
     end
 end
 
+local function getItemClass(itemID)
+    local classID, subclassID
+    if C_Item and type(C_Item.GetItemInfoInstant) == "function" then
+        classID, subclassID = select(6, C_Item.GetItemInfoInstant(itemID))
+    elseif type(GetItemInfoInstant) == "function" then
+        classID, subclassID = select(6, GetItemInfoInstant(itemID))
+    end
+    if not classID then
+        if C_Item and type(C_Item.GetItemInfo) == "function" then
+            classID, subclassID = select(12, C_Item.GetItemInfo(itemID))
+        elseif type(GetItemInfo) == "function" then
+            classID, subclassID = select(12, GetItemInfo(itemID))
+        end
+    end
+    return classID, subclassID
+end
+
+local function isWeaponItem(api, itemID)
+    if not itemID then return false end
+    local classID = getItemClass(itemID)
+    if not classID then api:RequestItemData(itemID) end
+    -- Keep occupied slots visible until the client can identify the item.
+    return not classID or classID == 2
+end
+
 local function setActiveEnchant(state, info)
     state.hasEnchant = true
     state.expirationMS = tonumber(info.timeLeft) or 0
@@ -127,7 +152,7 @@ function ApiCompat:GetWeaponState(slotID)
     local itemID = type(GetInventoryItemID) == "function" and GetInventoryItemID("player", slotID)
     local state = {
         weaponItemID = itemID or nil,
-        hasWeapon = type(GetInventoryItemID) ~= "function" or itemID ~= nil,
+        hasWeapon = type(GetInventoryItemID) ~= "function" or isWeaponItem(self, itemID),
         hasEnchant = false,
         expirationMS = 0,
         hasExpirationTime = false,
@@ -146,7 +171,7 @@ function ApiCompat:GetWeaponState(slotID)
             if enchantInfo.hasEnchant
                 and (enchantInfo.enchantType == Enum.ItemEnchantType.Temporary
                     or enchantInfo.enchantType == Enum.ItemEnchantType.Imbue) then
-                -- In Forever the temporary stone can coexist with the poison imbue.
+                -- In Forever the temporary stone or oil can coexist with the poison imbue.
                 if ns.PoisonData:GetFamilyByEnchantID(enchantInfo.enchantID) then
                     poison = poison or enchantInfo
                 elseif trackStone and ns.SharpeningData:GetByEnchantID(enchantInfo.enchantID) then
@@ -206,31 +231,9 @@ function ApiCompat:IsEquippedWeapon(itemID)
         or itemID == GetInventoryItemID("player", ns.Constants.OFF_HAND_SLOT)
 end
 
-local function getItemClass(itemID)
-    local classID, subclassID
-    if C_Item and type(C_Item.GetItemInfoInstant) == "function" then
-        classID, subclassID = select(6, C_Item.GetItemInfoInstant(itemID))
-    elseif type(GetItemInfoInstant) == "function" then
-        classID, subclassID = select(6, GetItemInfoInstant(itemID))
-    end
-    if not classID then
-        if C_Item and type(C_Item.GetItemInfo) == "function" then
-            classID, subclassID = select(12, C_Item.GetItemInfo(itemID))
-        elseif type(GetItemInfo) == "function" then
-            classID, subclassID = select(12, GetItemInfo(itemID))
-        end
-    end
-    return classID, subclassID
-end
-
 function ApiCompat:HasEquippedWeapon(slotID)
     if type(GetInventoryItemID) ~= "function" then return true end
-    local itemID = GetInventoryItemID("player", slotID)
-    if not itemID then return false end
-    local classID = getItemClass(itemID)
-    if not classID then self:RequestItemData(itemID) end
-    -- Keep occupied slots visible until the client can identify the item.
-    return not classID or classID == 2
+    return isWeaponItem(self, GetInventoryItemID("player", slotID))
 end
 
 function ApiCompat:GetWeaponStoneKind(slotID)

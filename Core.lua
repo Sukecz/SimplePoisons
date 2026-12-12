@@ -22,6 +22,14 @@ function Core:Initialize()
     ns.Options:RegisterCategory()
 end
 
+function Core:RefreshWeapons()
+    ns.SecureActions:RefreshAll()
+    ns.Buttons:Refresh(true)
+    if ns.Options.frame and ns.Options.frame:IsShown() and not ns.ApiCompat:IsCombatLocked() then
+        ns.Options:RefreshSlots()
+    end
+end
+
 -- Inventory APIs can still be empty at PLAYER_ENTERING_WORLD on a cold login.
 -- A finite sequence also refreshes late enchant/Auto data without idle polling.
 local EQUIPMENT_RETRY_DELAYS = { 0.5, 1, 2, 4, 8 }
@@ -35,8 +43,7 @@ function Core:QueueEquipmentRefresh()
         if not delay then return end
         C_Timer.After(delay, function()
             if generation ~= self.equipmentGeneration then return end
-            ns.SecureActions:RefreshAll()
-            ns.Buttons:Refresh(true)
+            self:RefreshWeapons()
             schedule(index + 1)
         end)
     end
@@ -53,8 +60,7 @@ function Core:OnItemDataLoaded(itemID, success)
     self.itemRefreshQueued = true
     local function refresh()
         self.itemRefreshQueued = false
-        ns.SecureActions:RefreshAll()
-        ns.Buttons:Refresh(true)
+        self:RefreshWeapons()
     end
     -- Both client events can report the same load in the same frame.
     if C_Timer and type(C_Timer.After) == "function" then
@@ -74,14 +80,12 @@ function Core:OnEvent(event, ...)
     elseif event == "PLAYER_LOGIN" then
         ns.Options:RegisterCategory()
         ns.MinimapButton:Create()
-        ns.SecureActions:RefreshAll()
-        ns.Buttons:Refresh(true)
+        self:RefreshWeapons()
         ns.MinimapButton:RefreshVisibility()
         self:Print(ns.L.READY)
     elseif event == "PLAYER_ENTERING_WORLD" then
         ns.Buttons:ResetPoisonReminder()
-        ns.SecureActions:RefreshAll()
-        ns.Buttons:Refresh(true)
+        self:RefreshWeapons()
         self:QueueEquipmentRefresh()
     elseif event == "PLAYER_LEAVING_WORLD" then
         ns.Buttons:ResetPoisonReminder()
@@ -102,14 +106,12 @@ function Core:OnEvent(event, ...)
         or event == "SKILL_LINES_CHANGED" or event == "SPELLS_CHANGED"
         or event == "PLAYER_ALIVE"
         or (event == "UNIT_LEVEL" and ... == "player") then
-        ns.SecureActions:RefreshAll()
-        ns.Buttons:Refresh(true)
+        self:RefreshWeapons()
     elseif event == "PLAYER_EQUIPMENT_CHANGED"
         or event == "WEAPON_ENCHANT_CHANGED" or event == "WEAPON_SLOT_CHANGED"
         or (event == "UNIT_INVENTORY_CHANGED" and ... == "player") then
         if event == "PLAYER_EQUIPMENT_CHANGED" then ns.Buttons:ResetPoisonReminder(...) end
-        ns.SecureActions:RefreshAll()
-        ns.Buttons:Refresh(true)
+        self:RefreshWeapons()
     end
 end
 

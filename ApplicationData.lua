@@ -33,6 +33,19 @@ function ApplicationData:GetAvailableItem(key, slotID)
     return ns.PoisonData:GetAvailableItem(key)
 end
 
+function ApplicationData:GetActionBarItem(key, slotID)
+    local stocked = self:GetAvailableItem(key, slotID)
+    if stocked then return stocked end
+
+    local stones = ns.SharpeningData
+    local selected = stones:GetChoice(key)
+    if selected then return stones:GetItemIDs(selected)[1] end
+    if stones:IsAvailableChoice(key) then
+        return stones:GetAvailableItem(key, slotID, true)
+    end
+    return ns.PoisonData:GetAvailableItem(key, true)
+end
+
 function ApplicationData:GetLabel(key)
     if key == ns.SharpeningData.AUTO_KEY then return ns.L.AUTO_STONE or ns.SharpeningData.AUTO_LABEL end
     if key == ns.SharpeningData.WEIGHT_AUTO_KEY then return ns.L.AUTO_WEIGHT or ns.SharpeningData.WEIGHT_AUTO_LABEL end

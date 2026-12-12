@@ -422,7 +422,8 @@ local function updateStoneBar(button, state, stone)
         button.stoneBar:SetColorTexture(1, 0.54, 0.21, 1)
     else
         button.stoneTrack:SetColorTexture(0.08, 0.16, 0.24, 1)
-        button.stoneBar:SetColorTexture(0.35, 0.76, 1, 1)
+        local color = ns.Database:Get("stoneBarColor")
+        button.stoneBar:SetColorTexture(color.r, color.g, color.b, 1)
     end
     button.stoneTrack:Show()
     button.stoneBar:Show()
@@ -444,7 +445,8 @@ local function renderButton(button, state, familyKey)
     updateStoneBar(button, secondary, secondaryStone)
     Buttons:UpdateButtonOpacity(button)
 
-    if not state.hasWeapon then
+    -- Some client-specific enhancements can be active on a shield.
+    if not state.hasWeapon and not (state.weaponItemID and state.hasEnchant) then
         button.icon:SetDesaturated(true)
         button.icon:SetAlpha(0.35)
         button.timeText:SetText("")
@@ -491,7 +493,7 @@ function Buttons:RenderPreview(button, state, familyKey)
     renderButton(button, state, familyKey)
 end
 
-function Buttons:RefreshButton(button)
+function Buttons:RefreshButton(button, refreshTooltip)
     local previous, previousFamily, wasHealthy = button.state, button.familyKey, button.healthyPoison
     local state = ns.ApiCompat:GetWeaponState(button.slotID)
     local now = type(GetTime) == "function" and GetTime() or 0
@@ -512,11 +514,17 @@ function Buttons:RefreshButton(button)
     button.lastEnchantID = state.enchantID
     local familyKey = state.hasWeapon and state.hasEnchant and button.cachedFamily or nil
     local poisonLow = renderButton(button, state, familyKey)
-    local oldStone, newStone = previous and previous.secondaryStone, state.secondaryStone
-    if button.hovered and (oldStone or newStone) and GameTooltip and GameTooltip:IsOwned(button)
-        and (not oldStone or not newStone or oldStone.enchantID ~= newStone.enchantID
-            or formatStoneTime(oldStone) ~= formatStoneTime(newStone)) then
-        self:ShowTooltip(button)
+    if button.hovered and GameTooltip and GameTooltip:IsOwned(button) then
+        local oldStone, newStone = previous and previous.secondaryStone, state.secondaryStone
+        local secondaryChanged = (oldStone or newStone)
+            and (not oldStone or not newStone or oldStone.enchantID ~= newStone.enchantID
+                or formatStoneTime(oldStone) ~= formatStoneTime(newStone))
+        if refreshTooltip or enchantChanged or previousFamily ~= familyKey or secondaryChanged
+            or not previous or previous.hasWeapon ~= state.hasWeapon or previous.charges ~= state.charges
+            or previous.hasExpirationTime ~= state.hasExpirationTime
+            or (state.hasExpirationTime and formatTime(previous.expirationMS) ~= formatTime(state.expirationMS)) then
+            self:ShowTooltip(button)
+        end
     end
     return poisonLow and wasHealthy and not enchantChanged
         and previous.weaponItemID == state.weaponItemID and previousFamily == familyKey
@@ -548,8 +556,8 @@ function Buttons:Refresh(resetIdentity, quiet)
             self:ApplyLayout(showMain, showOff)
         end
     end
-    local mainReminder = self:RefreshButton(self.mainButton)
-    local offReminder = self:RefreshButton(self.offButton)
+    local mainReminder = self:RefreshButton(self.mainButton, resetIdentity)
+    local offReminder = self:RefreshButton(self.offButton, resetIdentity)
     if not quiet and ns.Database:Get("soundAlerts")
         and ((self.mainButton:IsShown() and mainReminder) or (self.offButton:IsShown() and offReminder)) then
         self:PlayPoisonReminder()

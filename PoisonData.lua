@@ -108,7 +108,7 @@ function PoisonData:GetFamilyByEnchantID(enchantID)
         or (ns.ApiCompat:IsTBC() and self.tbcEnchantFamilies[enchantID])
 end
 
-function PoisonData:GetAvailableItem(key)
+function PoisonData:GetAvailableItem(key, allowUnowned)
     local family = self:GetFamily(key)
     if not family or not self:IsAvailableFamily(key) then
         return nil
@@ -117,7 +117,7 @@ function PoisonData:GetAvailableItem(key)
     local itemIDs = self:GetItemIDs(key)
     for index = #itemIDs, 1, -1 do
         local itemID = itemIDs[index]
-        if ns.ApiCompat:GetItemCount(itemID) > 0 and ns.ApiCompat:CanUsePoisonRank(itemID) then
+        if (allowUnowned or ns.ApiCompat:GetItemCount(itemID) > 0) and ns.ApiCompat:CanUsePoisonRank(itemID) then
             return itemID
         end
     end

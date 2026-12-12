@@ -18,6 +18,7 @@ function methods:Disable() self.enabled = false end
 function methods:EnableKeyboard(value) self.keyboardEnabled = value end
 function methods:EnableGamePadButton() error("capture must register the handler without changing gamepad input flags") end
 function methods:EnableMouseWheel(value) self.wheelEnabled = value end
+function methods:RegisterForDrag(...) self.dragButtons = { ... } end
 function methods:SetPropagateKeyboardInput(value) self.propagate = value end
 function methods:SetVerticalScroll(value) self.scroll = value end
 function methods:GetVerticalScroll() return self.scroll or 0 end
@@ -65,7 +66,7 @@ function methods:CreateFontString(_, _, font)
 end
 function methods:GetHighlightTexture() return widget() end
 for _, name in ipairs({
-    "SetMovable", "SetClampedToScreen", "RegisterForClicks", "RegisterForDrag", "EnableMouse",
+    "SetMovable", "SetClampedToScreen", "RegisterForClicks", "EnableMouse",
     "SetFrameStrata", "SetFrameLevel", "SetNormalTexture", "SetHighlightTexture", "SetAlpha", "SetTexCoord",
     "SetBlendMode", "SetColorTexture", "SetVertexColor", "SetTextColor", "SetJustifyH",
     "SetShadowOffset", "SetBackdrop", "SetBackdropColor", "SetDesaturated", "SetWidth",
@@ -244,6 +245,19 @@ ns.Core:OnEvent("ITEM_DATA_LOAD_RESULT", 8928, true)
 assert(ns.Core.frame.events.ITEM_DATA_LOAD_RESULT)
 assert(main.availableItems.LeftButton == 8928)
 
+do
+    local row = settings.slotRows[1]
+    local count = counts[8928]
+    assert(row.mainMacro.icon.texture == "poison:8928")
+    counts[8928] = 0
+    ns.Core:OnEvent("BAG_UPDATE_DELAYED")
+    assert(row.mainMacro.icon.texture == "poison:8927" and row.choice.stock.text == string.format(ns.L.STOCK, 3),
+        "open assignments follow stocked ranks and show the item that dragging will select")
+    counts[8928] = count
+    ns.Core:OnEvent("BAG_UPDATE_DELAYED")
+    assert(row.mainMacro.icon.texture == "poison:8928")
+end
+
 -- A full auction scan must not schedule UI work for unrelated item loads.
 do
     local callbacks = {}
@@ -328,6 +342,24 @@ assert(main.availableItems.LeftButton == 8927)
 assert(main.attributes.macrotext1 == "/use item:8927\n/use 16")
 ns.Buttons:ShowTooltip(main)
 assert(table.concat(tooltipLines, "\n"):find("Instant Poison (Rank 5) (3 in bags)", 1, true))
+states[16] = { hasWeapon = true, hasEnchant = true, hasExpirationTime = true,
+    expirationMS = 600000, charges = 20, enchantID = 625 }
+ns.Core:OnEvent("WEAPON_ENCHANT_CHANGED")
+main.scripts.OnEnter(main)
+states[16] = { hasWeapon = true, hasEnchant = true, hasExpirationTime = true,
+    expirationMS = 240000, charges = 8, enchantID = 625 }
+anchor.scripts.OnUpdate(anchor, 0.2)
+tooltip = table.concat(tooltipLines, "\n")
+assert(tooltip:find("Time left: 4m", 1, true) and tooltip:find("Charges: 8", 1, true),
+    "an open tooltip follows the primary effect without leaving and re-entering")
+counts[8927] = 2
+ns.Core:OnEvent("BAG_UPDATE_DELAYED")
+assert(table.concat(tooltipLines, "\n"):find("Instant Poison (Rank 5) (2 in bags)", 1, true))
+counts[8927] = 3
+states[16] = { hasWeapon = true, hasEnchant = false, expirationMS = 0, charges = 0 }
+ns.Core:OnEvent("WEAPON_ENCHANT_CHANGED")
+assert(table.concat(tooltipLines, "\n"):find(ns.L.MISSING, 1, true))
+main.scripts.OnLeave(main)
 counts[8928] = 2
 playerLevel = 51
 ns.Core:OnEvent("BAG_UPDATE_DELAYED")
@@ -584,8 +616,18 @@ do
     assert(ns.Database:Initialize(SimplePoisonsDB).hands == "BOTH")
     equipped[16] = 100
     equipped[17] = 102
+    local getWeaponState = ns.ApiCompat.GetWeaponState
+    ns.ApiCompat.GetWeaponState = realGetWeaponState
     ns.Core:OnEvent("PLAYER_EQUIPMENT_CHANGED", 17)
     assert(main:IsShown() and off:IsShown(), "manual Both hands ignores equipment changes")
+    assert(off.missingText.text == ns.L.NO_WEAPON, "a visible shield should never claim a missing weapon buff")
+    local getWeaponEnchantInfo = GetWeaponEnchantInfo
+    GetWeaponEnchantInfo = function() return false, nil, nil, nil, true, 120000, 0, 2684 end
+    ns.Core:OnEvent("WEAPON_ENCHANT_CHANGED")
+    assert(not off.missingText:IsShown() and off.icon.texture == "poison:23122" and off.timeText.text == "2m",
+        "monitor a supported temporary enhancement when the client reports it on a shield")
+    GetWeaponEnchantInfo = getWeaponEnchantInfo
+    ns.ApiCompat.GetWeaponState = getWeaponState
     selectOption(settings.hands, "AUTO")
     assert(main:IsShown() and not off:IsShown() and anchor.width == 48)
     GetInventoryItemID, GetItemInfoInstant = getItemID, getItemInfoInstant
@@ -915,7 +957,7 @@ do
     ns.Options:RegisterCategory()
     assert(registrations == 1 and ns.Options.category == modern)
     Settings = nil
-    assert(settings.width == 1120 and settings.height == 760 and not settings.slotScroll)
+    assert(settings.width == 1120 and settings.height == 780 and not settings.slotScroll)
     ns.Database:Reset()
     for index = 1, 6 do ns.Database:AddSlot() end
     ns.Options.page = 1
@@ -1010,6 +1052,62 @@ do
         "the stone track is centered on the icon")
     assert(main.timeText.text == "18m" and main.chargeText.text == "28" and not off.stoneBar.shown)
     assert(math.abs(main.stoneBar.width - 38 * 0.7) < 0.001 and main.stoneBar.color[3] == 1)
+
+    local oil = { hasEnchant = true, enchantType = 2, timeLeft = 900000, enchantID = 26 }
+    enchants[1] = { oil }
+    ns.Core:OnEvent("WEAPON_ENCHANT_CHANGED")
+    assert(ns.ApplicationData:IsSupportedItem(3829))
+    assert(off.icon.texture == "poison:3829" and off.timeText.text == "15m" and not off.stoneBar.shown)
+    enchants[1][2] = poison(1080000, 28)
+    ns.Core:OnEvent("WEAPON_ENCHANT_CHANGED")
+    assert(off.familyKey == "instant" and off.stoneBar.shown and off.stoneBar.width == 19)
+    off.scripts.OnEnter(off)
+    local oilTooltip = table.concat(tooltipLines, "\n")
+    assert(oilTooltip:find("Frost Oil", 1, true) and oilTooltip:find("Time left: 15:00", 1, true))
+    off.scripts.OnLeave(off)
+
+    ColorPickerFrame = widget()
+    function ColorPickerFrame:SetColorRGB(...)
+        self.rgb = { ... }
+        self.swatchFunc()
+    end
+    function ColorPickerFrame:GetColorRGB() return unpack(self.rgb) end
+    function ColorPickerFrame:SetupColorPickerAndShow(info)
+        assert(info.hasOpacity == false)
+        self.swatchFunc, self.cancelFunc = info.swatchFunc, info.cancelFunc
+        self:SetColorRGB(info.r, info.g, info.b)
+        self:Show()
+    end
+    settings.testDisplay.scripts.OnClick()
+    local preview = ns.Options.displayTest
+    local chooseColor = settings.stoneBarColor.scripts.OnClick
+    chooseColor(settings.stoneBarColor)
+    assert(ColorPickerFrame:IsShown() and ColorPickerFrame.rgb[1] == 0.35)
+    ColorPickerFrame:SetColorRGB(0.65, 0.3, 0.8)
+    assert(main.stoneBar.color[1] == 0.65 and off.stoneBar.color[3] == 0.8)
+    assert(preview.samples[1].stoneBar.color[1] == 0.65 and preview.samples[2].stoneBar.color[1] == 1)
+    oil.timeLeft = 100000
+    ns.Buttons:Refresh()
+    assert(off.stoneLow and off.stoneBar.color[1] == 1 and main.stoneBar.color[1] == 0.65)
+    ColorPickerFrame:Hide()
+    ColorPickerFrame.cancelFunc()
+    assert(main.stoneBar.color[1] == 0.35 and preview.samples[1].stoneBar.color[1] == 0.35)
+
+    ColorPickerFrame.SetupColorPickerAndShow = nil
+    chooseColor(settings.stoneBarColor)
+    assert(ColorPickerFrame:IsShown() and ColorPickerFrame.hasOpacity == false)
+    ColorPickerFrame:SetColorRGB(0.2, 0.8, 0.4)
+    ColorPickerFrame:Hide()
+    ns.Database:Initialize(SimplePoisonsDB)
+    ns.Buttons:Refresh()
+    assert(main.stoneBar.color[1] == 0.2 and ns.Database:Get("stoneBarColor").g == 0.8)
+    ColorPickerFrame = nil
+    ns.Database:Set("stoneBarColor", ns.Defaults.stoneBarColor)
+    ns.Options:Refresh()
+    preview:Hide()
+    enchants[1] = { poison(1080000, 28) }
+    ns.Buttons:Refresh()
+    print("Frost Oil and bar colors: off-hand stacking, low warning, live preview, cancel and reload passed")
 
     settings.healthyPoisonOpacity:SetValue(0)
     assert(main.visual.alpha == 0 and off.visual.alpha == 0 and main:IsShown() and off:IsShown())
@@ -1112,6 +1210,84 @@ do
     ns.SecureActions:RefreshAll()
     assert(not overrides.PAD1 and main.attributes.macrotext1 == "/use item:8928\n/use 16")
     print("Gamepad capture, conflicts, hand targeting, combat cleanup and safe override removal passed")
+end
+
+do
+    local saved = SimplePoisonsDB
+    local getItemCount = ns.ApiCompat.GetItemCount
+    local printMessage = ns.Core.Print
+    local itemID, cursor, characterCount, message = 8928, nil, 0, nil
+    local capacity = 2
+    local macros = { [1] = { "SP OH 8928", 134400, "/say My own macro" } }
+    Constants = { MacroConsts = { MAX_ACCOUNT_MACROS = 12, MAX_CHARACTER_MACROS = 2 } }
+    GetNumMacros = function() return 1, characterCount end
+    GetMacroInfo = function(index) return unpack(macros[index] or {}) end
+    GetCursorInfo = function() return cursor and "macro", cursor end
+    PickupMacro = function(index)
+        assert(not combat and not cursor and macros[index])
+        cursor = index
+    end
+    CreateMacro = function(name, icon, body, perCharacter)
+        assert(not combat and not cursor and perCharacter == true and characterCount < capacity)
+        characterCount = characterCount + 1
+        local index = 12 + characterCount
+        macros[index] = { name, icon, body }
+        return index
+    end
+    ns.Core.Print = function(_, text) message = text end
+    ns.ApiCompat.GetItemCount = function(_, id) return id == itemID and 1 or 0 end
+    ns.Database:Initialize({ slots = { { bind = "", choice = "instant" } } })
+    ns.Options:Open()
+    local row = settings.slotRows[1]
+    assert(row.mainMacro.icon.texture == "poison:8928" and row.offMacro.icon.texture == "poison:8928")
+    assert(row.offMacro.dragButtons[1] == "LeftButton" and row.mainMacro.dragButtons[1] == "LeftButton")
+    row.offMacro.scripts.OnDragStart(row.offMacro)
+    assert(cursor == 13 and macros[cursor][1] == "SP OH 8928 2")
+    assert(macros[cursor][3] == "#showtooltip item:8928\n/use item:8928\n/use 17")
+    row.mainMacro.scripts.OnClick(row.mainMacro)
+    assert(cursor == 13 and characterCount == 1, "the addon's icon leaves the occupied cursor alone")
+    cursor = nil
+    row.mainMacro.scripts.OnClick(row.mainMacro)
+    assert(cursor == 14 and macros[cursor][3] == "#showtooltip item:8928\n/use item:8928\n/use 16")
+    cursor, Constants = nil, nil
+    MAX_ACCOUNT_MACROS, MAX_CHARACTER_MACROS = 12, 2
+    row.offMacro.scripts.OnDragStart(row.offMacro)
+    assert(cursor == 13 and characterCount == 2, "legacy macro indices reuse an existing macro even at capacity")
+    cursor, itemID = nil, 8927
+    row.offMacro.scripts.OnDragStart(row.offMacro)
+    assert(not cursor and message == ns.L.ACTION_BAR_MACROS_FULL)
+    combat = true
+    row.mainMacro.scripts.OnDragStart(row.mainMacro)
+    assert(not cursor and message == ns.L.COMBAT_LOCKED)
+    combat, itemID = false, nil
+    row.offMacro.scripts.OnDragStart(row.offMacro)
+    assert(cursor == 13 and characterCount == 2, "running out of poison preserves and reuses the native macro")
+    cursor, capacity, MAX_CHARACTER_MACROS = nil, 4, 4
+    assert(ns.Database:SetSlot(1, "", "stone:1643"))
+    ns.Options:Refresh()
+    row.offMacro.scripts.OnDragStart(row.offMacro)
+    local stoneMacro = macros[15]
+    assert(cursor == 15 and stoneMacro[2] == "poison:12404" and stoneMacro[3] == "#showtooltip item:12404\n/use item:12404\n/use 17",
+        "holding and dragging the off-hand icon creates a native macro with empty bags")
+    cursor, itemID = nil, 12404
+    ns.Core:OnEvent("BAG_UPDATE_DELAYED")
+    itemID = nil
+    ns.Core:OnEvent("BAG_UPDATE_DELAYED")
+    ns.Database:Initialize(SimplePoisonsDB)
+    ns.Options:Open()
+    row.offMacro.scripts.OnDragStart(row.offMacro)
+    assert(cursor == 15 and macros[15] == stoneMacro and characterCount == 3,
+        "restocking, consuming the last stone and reloading preserve the same macro entry")
+    cursor = nil
+    row.mainMacro.scripts.OnDragStart(row.mainMacro)
+    assert(cursor == 16 and macros[16][3] == "#showtooltip item:12404\n/use item:12404\n/use 16")
+    assert(ns.Database:GetSlots()[1].bind == "" and macros[1][3] == "/say My own macro")
+
+    MAX_ACCOUNT_MACROS, MAX_CHARACTER_MACROS = nil, nil
+    GetNumMacros, GetMacroInfo, GetCursorInfo, PickupMacro, CreateMacro = nil, nil, nil, nil, nil
+    ns.Core.Print, ns.ApiCompat.GetItemCount = printMessage, getItemCount
+    ns.Database:Initialize(saved)
+    print("Action bar macros: left drag, both hands, empty bags, restocking, reload, cursor, capacity and combat passed")
 end
 
 do

@@ -1,7 +1,7 @@
 # Compatibility
 
 SimplePoisons targets WoW Classic Era, Classic Hardcore, Burning Crusade
-Classic, and the WoW Forever beta with a Lua 5.1-compatible codebase. TBC
+Classic, and WoW Forever with a Lua 5.1-compatible codebase. TBC
 support targets client 2.5.6 (Interface 20506) and the `tbc` game type. Forever
 support begins with client 1.60.1 (Interface 16001) and uses the client's
 `camelot` game type.
@@ -19,7 +19,7 @@ tooltip as a fallback. Protected macro buttons keep application user-initiated.
 Run `/sp api` in each client and record the reported build before treating a
 client as verified. Static tests and file deployment do not prove live secure
 click behavior, poison replacement confirmation behavior, or rendered
-geometry. Forever is beta software and its API or poison data can still change.
+geometry. Repeat live checks after client updates that change weapon or binding APIs.
 
 Rank selection uses bag stock, Rogue class and the cached `itemMinLevel` from
 `C_Item.GetItemInfo()` or legacy `GetItemInfo()`. It does not gate secure macros
@@ -52,7 +52,7 @@ Forever API signatures and secure macro support were checked in Blizzard's
 ## Weapon stone catalog audit (2026-11-06)
 
 The [complete catalog and duration sources](docs/sharpening-stones.md) cover
-Era/Hardcore, TBC, Forever's additional Elemental item, and SoD variants.
+Era/Hardcore, TBC, Forever's additional Elemental item, SoD variants, and Frost Oil.
 `SharpeningData.lua` owns stone data; `ApplicationData.lua` combines click
 choices without changing poison rank selection. Stone clicks have no Rogue
 class restriction. The existing hardware-click macros target inventory slot
@@ -71,7 +71,7 @@ layout changes defer in combat; hidden-hand timers do not keep polling active.
 `tests/test_stone_application.lua` covers every selectable type, all clicks,
 both hands, three clients, per-client durations, alternate item IDs, Warrior
 class eligibility, cold metadata and stock exhaustion. `tests/test_sharpening.lua`
-retains all seventeen enchant mappings and three API paths. UI tests exercise the real
+checks stone and Frost Oil enchant mappings across three API paths. UI tests exercise the real
 dropdown callbacks, single-hand geometry, persistence, combat guards and timers.
 These are simulated checks; live client verification remains required.
 
@@ -95,12 +95,18 @@ Repeat on Era, TBC, and Forever with `/sp api` recorded:
 6. Log in or reload with poisons already in bags, including after death and
    while item data is loading. Verify click assignments remain present, work
    after revival, and update too-high-level ranks when metadata arrives.
-
 7. On a Warrior, select a stone for each mouse button and apply it to the
    intended hand. Test Main hand only with a shield/2H, Off hand only, and Both
    hands in both orientations; reload and confirm saved selections/visibility.
    Open settings before combat and verify neither visibility nor click choices
    can change until combat ends. Test Forever Elemental with item 287980 too.
+8. Drag **MH** and **OH** from **Action bar** with empty bags. Stock the matching
+   items and activate both macros with the action slot bindings. Check that the
+   macros stay on the bar after using the last item, restocking, and reloading.
+   In Forever, repeat through the native gamepad action bar.
+9. In Forever, apply Frost Oil alongside a poison on the same permitted weapon.
+   Check its tooltip timer, the chosen bar color, the orange low-time warning,
+   and color persistence after reloading.
 
 ## Minimap collectors
 
@@ -143,3 +149,10 @@ a global keyboard shortcut and a wheel direction; test each on the intended
 weapon, replace/remove them, reload, and verify original game bindings return
 when overrides are removed. Confirm both input methods can apply the same poison
 through separate assignments. Repeat cold login and inspect translated layouts.
+
+## Local Windows deployment
+
+Run `/home/msminipc/bin/deploy-wow-addons-pc SimplePoisons` on MINIPC. The
+shared registry deploys SimplePoisons to Classic Era and an installed Forever
+client while preserving `SimplePoisonsDB`. TBC compatibility is covered by the
+shared runtime tests and is available through the packaged TBC TOC.

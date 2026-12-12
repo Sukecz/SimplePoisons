@@ -9,6 +9,7 @@ local expected = {
     { 2712, 23528 }, { 2713, 23529 }, { 7098, 211845 },
     { 19, 3239 }, { 20, 3240 }, { 21, 3241 }, { 484, 7965 },
     { 1703, 12643 }, { 2954, 28420 }, { 2955, 28421 },
+    { 26, 3829 },
 }
 GetInventoryItemID = function() return 12345 end
 GetInventoryItemTexture = function(slot) return "weapon" end
@@ -69,6 +70,6 @@ for _, row in ipairs(expected) do
     assert(not ns.PoisonData:IsValidFamily(stone.label))
 end
 assert(not ns.SharpeningData:GetByEnchantID(nil))
-assert(not ns.SharpeningData:GetByEnchantID(2626), "oils are not sharpening stones")
+assert(not ns.SharpeningData:GetByEnchantID(2626), "other oils are not tracked as known enhancements")
 assert(not ns.SharpeningData:GetByEnchantID(1900), "permanent enchants are not sharpening stones")
-print("Sharpening stones and weightstones: all 17 types, three APIs, both hands, empty bags and icon fallbacks passed")
+print("Stones and Frost Oil: three APIs, both hands, empty bags and icon fallbacks passed")

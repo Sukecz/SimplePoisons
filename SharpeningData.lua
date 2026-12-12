@@ -22,6 +22,7 @@ SharpeningData.enchants = {
     [1703] = { itemID = 12643, label = "Dense Weightstone", icon = "INV_Stone_WeightStone_05" },
     [2954] = { itemID = 28420, label = "Fel Weightstone", icon = "INV_Stone_WeightStone_06", tbcOnly = true },
     [2955] = { itemID = 28421, label = "Adamantite Weightstone", icon = "INV_Stone_WeightStone_07", tbcOnly = true },
+    [26] = { itemID = 3829, label = "Frost Oil", icon = "INV_Potion_20", duration = 1800 },
 }
 
 function SharpeningData:GetByEnchantID(enchantID)
@@ -43,13 +44,13 @@ end
 
 -- Explicit choices retain their strength; auto mode follows flat weapon damage.
 SharpeningData.order = { 40, 13, 14, 483, 1643, 2506, 2684, 2712, 2713, 7098,
-    19, 20, 21, 484, 1703, 2954, 2955 }
+    19, 20, 21, 484, 1703, 2954, 2955, 26 }
 
 SharpeningData.AUTO_KEY = "stone:auto"
 SharpeningData.AUTO_LABEL = "Weapon Stone (Auto: max damage)"
 SharpeningData.WEIGHT_AUTO_KEY = "weight:auto"
 SharpeningData.WEIGHT_AUTO_LABEL = "Weightstone (Auto: max damage)"
--- Elemental crit and restricted undead/BFD bonuses cannot be ranked as flat damage.
+-- Crit, restricted bonuses and Frost Oil's proc stay manual choices.
 SharpeningData.autoOrder = { 2713, 2712, 1643, 483, 14, 13, 40 }
 SharpeningData.weightAutoOrder = { 2955, 2954, 1703, 484, 21, 20, 19 }
 
@@ -76,10 +77,10 @@ function SharpeningData:GetItemIDs(stone)
 end
 
 function SharpeningData:GetDuration(stone)
-    return (ns.ApiCompat:IsTBC() or stone.itemID == 23122) and 3600 or 1800
+    return stone.duration or ((ns.ApiCompat:IsTBC() or stone.itemID == 23122) and 3600 or 1800)
 end
 
-function SharpeningData:GetAvailableItem(key, slotID)
+function SharpeningData:GetAvailableItem(key, slotID, allowUnowned)
     if key == self.AUTO_KEY or key == self.WEIGHT_AUTO_KEY then
         local order = self.autoOrder
         if key == self.WEIGHT_AUTO_KEY then
@@ -90,7 +91,7 @@ function SharpeningData:GetAvailableItem(key, slotID)
             if kind == "weight" then order = self.weightAutoOrder end
         end
         for _, enchantID in ipairs(order) do
-            local itemID = self:GetAvailableItem("stone:" .. enchantID)
+            local itemID = self:GetAvailableItem("stone:" .. enchantID, nil, allowUnowned)
             if itemID then return itemID end
         end
         return nil
@@ -98,7 +99,7 @@ function SharpeningData:GetAvailableItem(key, slotID)
     local stone = self:GetChoice(key)
     if stone then
         for _, itemID in ipairs(self:GetItemIDs(stone)) do
-            if ns.ApiCompat:GetItemCount(itemID) > 0 and ns.ApiCompat:MeetsItemLevel(itemID) then
+            if (allowUnowned or ns.ApiCompat:GetItemCount(itemID) > 0) and ns.ApiCompat:MeetsItemLevel(itemID) then
                 return itemID
             end
         end

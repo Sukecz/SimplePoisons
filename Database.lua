@@ -7,6 +7,7 @@ local VALID_POINTS = {
     TOP = true, BOTTOM = true, LEFT = true, RIGHT = true, CENTER = true,
     TOPLEFT = true, TOPRIGHT = true, BOTTOMLEFT = true, BOTTOMRIGHT = true,
 }
+local COLOR_RANGE = { min = 0, max = 1 }
 
 local function clamp(value, range, fallback)
     value = tonumber(value) or fallback
@@ -25,6 +26,16 @@ end
 local function validHands(value)
     if value == "BOTH" or value == "MAIN" or value == "OFF" then return value end
     return ns.Defaults.hands
+end
+
+local function validStoneBarColor(value)
+    value = type(value) == "table" and value or {}
+    local defaults = ns.Defaults.stoneBarColor
+    return {
+        r = clamp(value.r, COLOR_RANGE, defaults.r),
+        g = clamp(value.g, COLOR_RANGE, defaults.g),
+        b = clamp(value.b, COLOR_RANGE, defaults.b),
+    }
 end
 
 function Database:Initialize(saved)
@@ -51,6 +62,7 @@ function Database:Initialize(saved)
         reminderVolume = clamp(saved.reminderVolume, ns.Ranges.reminderVolume, defaults.reminderVolume),
         healthyPoisonOpacity = clamp(saved.healthyPoisonOpacity, ns.Ranges.healthyPoisonOpacity,
             defaults.healthyPoisonOpacity),
+        stoneBarColor = validStoneBarColor(saved.stoneBarColor),
         scale = clamp(saved.scale, ns.Ranges.scale, defaults.scale),
         textSize = clamp(saved.textSize, ns.Ranges.textSize, defaults.textSize),
         orientation = saved.orientation == "VERTICAL" and "VERTICAL" or "HORIZONTAL",
@@ -104,6 +116,8 @@ function Database:Set(key, value)
         value = value == "VERTICAL" and "VERTICAL" or "HORIZONTAL"
     elseif key == "hands" then
         value = validHands(value)
+    elseif key == "stoneBarColor" then
+        value = validStoneBarColor(value)
     elseif key == "showMinimap" or key == "showSettingsIcon" or key == "showHandLabels" or key == "soundAlerts" then
         value = value and true or false
     elseif key == "minimapAngle" then

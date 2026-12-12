@@ -1,8 +1,8 @@
 ## Interface: 20506
 ## Title: SimplePoisons
-## Notes: Compact weapon buttons for monitoring and applying poisons and sharpening stones.
+## Notes: Track and apply poisons, stones, and Frost Oil with weapon timers, alerts, and action bar macros.
 ## Author: SimplePoisons Authors
-## Version: 0.4.2
+## Version: 0.4.3
 ## X-Curse-Project-ID: 1660559
 ## OptionalDeps: LibDataBroker-1.1, LibDBIcon-1.0
 ## SavedVariablesPerCharacter: SimplePoisonsDB

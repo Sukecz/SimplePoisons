@@ -2,7 +2,7 @@ local addonName, ns = ...
 
 local Options = { page = 1, PAGE_SIZE = 8 }
 ns.Options = Options
-local OPTIONS_WIDTH, OPTIONS_HEIGHT = 1120, 760
+local OPTIONS_WIDTH, OPTIONS_HEIGHT = 1120, 780
 
 local function panel(parent, name, width, height, x, y)
     local frame = CreateFrame("Frame", name, parent, BackdropTemplateMixin and "BackdropTemplate" or nil)
@@ -146,6 +146,54 @@ local function checkbox(parent, label, y, key, callback)
     return frame
 end
 
+local function stoneBarColorSwatch(parent, y)
+    text(parent, ns.L.STONE_BAR_COLOR, 18, y - 5, 226, "GameFontNormalSmall")
+    local control = button(parent, "", 60, 24, 253, y)
+    local swatch = control:CreateTexture(nil, "OVERLAY")
+    swatch:SetPoint("TOPLEFT", 7, -6)
+    swatch:SetPoint("BOTTOMRIGHT", -7, 6)
+    function control:Refresh()
+        local color = ns.Database:Get("stoneBarColor")
+        swatch:SetColorTexture(color.r, color.g, color.b, 1)
+    end
+    control:SetScript("OnClick", function(self)
+        local picker = ColorPickerFrame
+        if not picker or not allowed() then return end
+
+        local original = ns.Database:Get("stoneBarColor")
+        local function setColor(color)
+            ns.Database:Set("stoneBarColor", color)
+            self:Refresh()
+            ns.Buttons:Refresh(nil, true)
+            if Options.displayTest and Options.displayTest:IsShown() then
+                for _, sample in ipairs(Options.displayTest.samples) do
+                    ns.Buttons:RenderPreview(sample, sample.state, sample.familyKey)
+                end
+            end
+        end
+        local function update()
+            local r, g, b = picker:GetColorRGB()
+            setColor({ r = r, g = g, b = b })
+        end
+        local function cancel()
+            setColor(original)
+        end
+
+        picker:Hide()
+        if picker.SetupColorPickerAndShow then
+            picker:SetupColorPickerAndShow({ r = original.r, g = original.g, b = original.b,
+                hasOpacity = false, swatchFunc = update, cancelFunc = cancel })
+        else
+            picker.hasOpacity, picker.opacityFunc = false, nil
+            picker.swatchFunc, picker.cancelFunc = update, cancel
+            picker:SetColorRGB(original.r, original.g, original.b)
+            picker:Show()
+        end
+    end)
+    control:Refresh()
+    return control
+end
+
 function Options:ApplyScale()
     if not self.frame then return end
     local width = UIParent.GetWidth and UIParent:GetWidth() or 1280
@@ -175,7 +223,7 @@ function Options:Create()
     frame.closeTop:SetPoint("TOPRIGHT", -6, -6)
     frame.closeTop:SetScript("OnClick", function() frame:Hide() end)
 
-    local assignments = panel(frame, nil, 728, 548, 18, -104)
+    local assignments = panel(frame, nil, 728, 590, 18, -104)
     frame.assignments = assignments
     text(assignments, ns.L.CLICK_ASSIGNMENTS, 18, -17, 485, "GameFontNormalLarge")
     frame.addSlot = button(assignments, ns.L.ADD_SLOT, 157, 26, 551, -12, function()
@@ -186,7 +234,8 @@ function Options:Create()
         end
     end)
     text(assignments, ns.L.EFFECT, 70, -53, 329, "GameFontNormalSmall")
-    text(assignments, ns.L.BINDING, 431, -53, 220, "GameFontNormalSmall")
+    text(assignments, ns.L.BINDING, 346, -53, 166, "GameFontNormalSmall")
+    text(assignments, ns.L.ACTION_BAR, 530, -53, 115, "GameFontNormalSmall")
     frame.slotRows = {}
     frame.previous = button(assignments, "<", 32, 24, 18, -505, function()
         self.page = math.max(1, self.page - 1); self:RefreshSlots()
@@ -196,8 +245,10 @@ function Options:Create()
         self:RefreshSlots()
     end)
     frame.pageText = text(assignments, "", 230, -510, 330, "GameFontHighlightSmall")
+    text(assignments, string.format(ns.L.ACTION_BAR_HELP, ns.L.MH, ns.L.OH),
+        18, -540, 692, "GameFontHighlightSmall"):SetHeight(34)
 
-    local appearance = panel(frame, nil, 338, 591, 764, -104)
+    local appearance = panel(frame, nil, 338, 620, 764, -104)
     text(appearance, ns.L.APPEARANCE, 18, -17, 300, "GameFontNormalLarge")
     frame.hands = dropdown(appearance, ns.L.VISIBLE_HANDS, -60, 150, {
         { value = "AUTO", label = ns.L.AUTO_VISIBLE_WEAPONS },
@@ -223,20 +274,21 @@ function Options:Create()
         function() ns.MinimapButton:RefreshVisibility() end)
     frame.showSettingsIcon = checkbox(appearance, ns.L.SHOW_SETTINGS_ICON, -347, "showSettingsIcon",
         function() ns.Buttons:ApplyLayout() end)
-    text(appearance, ns.L.WARNING_THRESHOLDS, 18, -381, 300, "GameFontNormal")
-    frame.lowTime = slider(appearance, "SimplePoisonsLowTime", ns.L.LOW_TIME, -425, "lowMinutes",
+    frame.stoneBarColor = stoneBarColorSwatch(appearance, -376)
+    text(appearance, ns.L.WARNING_THRESHOLDS, 18, -409, 300, "GameFontNormal")
+    frame.lowTime = slider(appearance, "SimplePoisonsLowTime", ns.L.LOW_TIME, -453, "lowMinutes",
         function(value) return string.format(ns.L.MINUTES, math.floor(value)) end)
-    frame.lowCharges = slider(appearance, "SimplePoisonsLowCharges", ns.L.LOW_CHARGES, -477, "lowCharges",
+    frame.lowCharges = slider(appearance, "SimplePoisonsLowCharges", ns.L.LOW_CHARGES, -505, "lowCharges",
         function(value) return tostring(math.floor(value)) end)
-    frame.soundAlerts = checkbox(appearance, ns.L.SOUND_ALERTS, -515, "soundAlerts",
+    frame.soundAlerts = checkbox(appearance, ns.L.SOUND_ALERTS, -543, "soundAlerts",
         function() ns.Buttons:Refresh(nil, true) end)
     frame.reminderVolume = slider(appearance, "SimplePoisonsReminderVolume", ns.L.REMINDER_VOLUME,
-        -557, "reminderVolume", function(value) return string.format("%d%%", value) end)
+        -585, "reminderVolume", function(value) return string.format("%d%%", value) end)
     frame.reminderVolume:SetWidth(204)
-    frame.playReminder = button(appearance, ns.L.PLAY_SOUND, 78, 26, 235, -551,
+    frame.playReminder = button(appearance, ns.L.PLAY_SOUND, 78, 26, 235, -579,
         function() ns.Buttons:PlayPoisonReminder() end)
 
-    local footerY = -714
+    local footerY = -734
     frame.move = button(frame, ns.L.UNLOCK, 156, 26, 20, footerY, function()
         if ns.Buttons:SetUnlocked(not ns.Buttons.unlocked) and ns.Buttons.unlocked then
             frame.keepButtonsUnlocked = true; frame:Hide()
@@ -338,6 +390,38 @@ function Options:SelectChoice(index, value)
     end
 end
 
+local function actionBarMacroButton(row, index, slotID, x, label, handName)
+    local function pickup()
+        local assignment = ns.Database:GetSlots()[index]
+        if assignment then
+            hideTooltip()
+            ns.SecureActions:PickupActionBarMacro(assignment.choice, slotID)
+        end
+    end
+    local control = button(row, "", 62, 30, x, -9, pickup)
+    control.icon = control:CreateTexture(nil, "ARTWORK")
+    control.icon:SetSize(22, 22)
+    control.icon:SetPoint("LEFT", 5, 0)
+    text(control, label, 30, -8, 29, "GameFontHighlightSmall")
+    control:RegisterForDrag("LeftButton")
+    control:SetScript("OnDragStart", pickup)
+    control:SetScript("OnEnter", function(self)
+        if not GameTooltip then return end
+        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+        GameTooltip:SetText(handName)
+        GameTooltip:AddLine(ns.L.ACTION_BAR_PICKUP, 1, 1, 1, true)
+        GameTooltip:AddLine(ns.L.ACTION_BAR_RANK, 0.76, 0.76, 0.76, true)
+        GameTooltip:Show()
+    end)
+    control:SetScript("OnLeave", hideTooltip)
+    return control
+end
+
+local function actionBarMacroIcon(choice, slotID, fallback)
+    local itemID = ns.ApplicationData:GetActionBarItem(choice, slotID)
+    return itemID and ns.ApiCompat:GetItemIcon(itemID) or fallback
+end
+
 function Options:RefreshSlots()
     if not self.frame then return end
     local frame, slots = self.frame, ns.Database:GetSlots()
@@ -349,14 +433,14 @@ function Options:RefreshSlots()
             row = panel(frame.assignments, nil, 692, 48, 18, -77)
             row.number = text(row, tostring(index), 6, -16, 20, "GameFontDisableSmall")
             row.choice = CreateFrame("Button", nil, row)
-            row.choice:SetSize(387, 46)
+            row.choice:SetSize(303, 46)
             row.choice:SetPoint("TOPLEFT", 25, -1)
             row.choice.icon = row.choice:CreateTexture(nil, "ARTWORK")
             row.choice.icon:SetSize(36, 36)
             row.choice.icon:SetPoint("TOPLEFT", 6, -5)
-            row.choice.name = text(row.choice, "", 50, -6, 329, "GameFontHighlightSmall")
+            row.choice.name = text(row.choice, "", 50, -6, 246, "GameFontHighlightSmall")
             row.choice.name:SetHeight(18)
-            row.choice.stock = text(row.choice, "", 50, -26, 329, "GameFontHighlightSmall")
+            row.choice.stock = text(row.choice, "", 50, -26, 246, "GameFontHighlightSmall")
             row.choice:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight")
             row.choice:SetScript("OnClick", function() self:OpenPicker(index) end)
             row.choice.Select = function(_, value) self:SelectChoice(index, value) end
@@ -368,7 +452,9 @@ function Options:RefreshSlots()
                 end
             end)
             row.choice:SetScript("OnLeave", hideTooltip)
-            row.bind = button(row, "", 220, 30, 413, -9, function() self:BeginCapture(index) end)
+            row.bind = button(row, "", 167, 30, 328, -9, function() self:BeginCapture(index) end)
+            row.mainMacro = actionBarMacroButton(row, index, ns.Constants.MAIN_HAND_SLOT, 512, ns.L.MH, ns.L.MAIN_HAND)
+            row.offMacro = actionBarMacroButton(row, index, ns.Constants.OFF_HAND_SLOT, 576, ns.L.OH, ns.L.OFF_HAND)
             row.remove = button(row, "-", 27, 27, 651, -10, function()
                 if allowed() and ns.Database:RemoveSlot(index) then self:RefreshSlots(); apply() end
             end)
@@ -384,6 +470,8 @@ function Options:RefreshSlots()
             row.choice.name:SetText(ns.ApplicationData:GetLabel(slot.choice))
             row.choice.stock:SetText(string.format(ns.L.STOCK, itemID and ns.ApiCompat:GetItemCount(itemID) or 0))
             row.bind:SetText(ns.Bindings:GetLabel(slot.bind))
+            row.mainMacro.icon:SetTexture(actionBarMacroIcon(slot.choice, ns.Constants.MAIN_HAND_SLOT, icon))
+            row.offMacro.icon:SetTexture(actionBarMacroIcon(slot.choice, ns.Constants.OFF_HAND_SLOT, icon))
             enabled(row.remove, #slots > 1)
         else row:Hide() end
     end
@@ -549,7 +637,7 @@ function Options:Refresh()
     self:RefreshSlots()
     for _, key in ipairs({ "lowTime", "lowCharges", "hands", "orientation", "scale", "textSize",
         "showMinimap", "showSettingsIcon", "showHandLabels", "healthyPoisonOpacity", "soundAlerts",
-        "reminderVolume" }) do
+        "reminderVolume", "stoneBarColor" }) do
         self.frame[key]:Refresh()
     end
     self.frame.move:SetText(ns.Buttons.unlocked and ns.L.LOCK or ns.L.UNLOCK)

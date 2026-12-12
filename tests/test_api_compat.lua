@@ -155,8 +155,9 @@ assert(not ns.ApiCompat:IsTBC())
 print("API compatibility tests passed")
 
 local classID, subclassID = 2, 4
-GetInventoryItemID = function(_, slot) return slot == 16 and 12345 or nil end
-local function instant() return 12345, nil, nil, nil, nil, classID, subclassID end
+local equippedItemID = 12345
+GetInventoryItemID = function(_, slot) return slot == 16 and equippedItemID or nil end
+local function instant() return equippedItemID, nil, nil, nil, nil, classID, subclassID end
 for _, modern in ipairs({ false, true }) do
     C_Item = modern and { GetItemInfoInstant = instant } or nil
     GetItemInfoInstant = modern and nil or instant
@@ -174,6 +175,7 @@ for _, modern in ipairs({ false, true }) do
     end
     classID, subclassID = 4, 6
     assert(not ns.ApiCompat:GetWeaponStoneKind(16), "shield is not a stone target")
+    assert(not ns.ApiCompat:GetWeaponState(16).hasWeapon, "a shield cannot be missing a weapon enhancement")
     assert(not ns.ApiCompat:GetWeaponStoneKind(17), "empty hand")
     classID = 2
 end
@@ -182,6 +184,7 @@ local requests = 0
 GetItemInfo = function() return "Mace", nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, 2, 4 end
 assert(ns.ApiCompat:GetWeaponStoneKind(16) == "weight", "legacy item metadata")
 GetItemInfo = nil
+equippedItemID = 12346
 C_Item = { RequestLoadItemDataByID = function() requests = requests + 1 end,
     GetItemInfo = function() end }
 assert(not ns.ApiCompat:GetWeaponStoneKind(16) and requests == 1, "request cold metadata")

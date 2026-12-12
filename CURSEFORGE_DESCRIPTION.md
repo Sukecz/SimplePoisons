@@ -1,65 +1,36 @@
-# CurseForge project summary
+# SimplePoisons
 
-A compact poison and sharpening-stone tracker and click-to-apply helper for WoW Classic Era, Hardcore, Burning Crusade Classic, and Forever.
+**Apply and track poisons, sharpening stones, weightstones, and Frost Oil from compact weapon buttons.** See the effect on each weapon, how long it has left, and when it needs refreshing.
 
-# Recommended CurseForge categories
+**For WoW Forever, Classic Era, Classic Hardcore, and Burning Crusade Classic.** Rogues can use poisons and weapon enhancements. Warriors and other weapon users can use stones and Frost Oil. No additional addons required.
 
-- `Rogue` — primary category
-- `Buffs & Debuffs`
-- `Action Bars`
+## Get started
 
-# Full description
+1. Type `/sp` and choose an effect under **Assignments**.
+2. **Mouse:** Choose a click binding, then click the **MH** or **OH** weapon button to apply the effect to that hand. For example, assign Instant Poison to Left Click and left-click **OH** to apply it to your off hand.
+3. **Gamepad or action bar:** Hold the left mouse button on **MH** or **OH** in the **Action bar** column and drag the icon to a slot. Use that slot’s existing gamepad or keyboard binding. You can set up the macro with empty bags. It stays on your bar and keeps the selected item when you run out. Drag a new macro when you want to switch ranks.
 
-SimplePoisons keeps weapon poisons and sharpening stones visible and one click away. Rogues can choose poisons or stones; Warriors and other classes see stone choices only.
+You can also assign a direct keyboard shortcut or supported gamepad button with **Set binding**. Choose the target hand in the dialog and confirm with **Assign**. Start with three editable assignments and add up to 40.
 
-Choose both weapon buttons, Main Hand only, or Off Hand only. Each button shows the current temporary enchant, remaining duration, and any remaining charges in the same place where you apply the next poison or stone. Single-hand mode works well for tanks with a weapon and shield or players with a two-handed weapon.
+## Know when to reapply
 
-## Simple click controls
+Each weapon button shows the active effect, its remaining time, and poison charges where the client reports them. Hover for the effect name and the item and stock behind each click binding.
 
-The weapon button chooses the target hand. The mouse button chooses the assigned poison or stone:
+- **Green** means your poison is healthy. **Orange** means time or poison charges are running low.
+- **Red / MISSING** means the weapon has no temporary enhancement. **Gray** marks a healthy stone or oil, or another temporary enchant.
+- **Forever** shows a second timer when a stone or Frost Oil is active alongside a poison on the same weapon. Set its normal color under **Appearance → Stone / oil bar color**. The bar turns orange when the secondary effect runs low.
 
-- Left Click applies your first configured poison or stone.
-- Right Click applies your second configured poison or stone.
-- Middle Click applies your third configured poison or stone.
+The default warning thresholds are **3 minutes** and **10 poison charges**. You can change both, turn on a spoken low-poison reminder, and preview the alerts with **Test display**. Set **Healthy poison opacity** down to 0% to see healthy-poison buttons only on hover or when an alert needs your attention.
 
-For example, if Left Click is assigned to Instant Poison, Left Click on `MH` applies it to the main hand and Left Click on `OH` applies it to the off hand.
+## Choose what to apply
 
-SimplePoisons automatically uses the highest available rank of the selected poison family found in your bags.
+- **Poisons** select the highest eligible rank you carry for the chosen poison family.
+- **Weapon Stone (Auto: max damage)** selects the strongest eligible flat-damage stone in your bags for the weapon in each hand. You can also choose a specific stone, a Weightstone-only Auto option, or Frost Oil.
 
-For stones, choose a specific type or "Sharpening Stone (Auto: max damage)". Auto selects Adamantite, Fel, Dense, Solid, Heavy, Coarse, then Rough, filtered by client, stock and character level. It switches when bags change; combat delays secure updates until combat ends. Elemental crit, Consecrated undead and Blackfathom dungeon bonuses remain manual choices because their value depends on the situation.
+## Fit it to your UI
 
-Era and Forever regular stones are listed as 30 minutes; TBC stones and Consecrated are listed as 60 minutes. The displayed countdown always follows the client's actual remaining time.
+**Automatic** shows one button per equipped weapon. You can also show both hands, main hand only, or off hand only. Move the buttons, switch between horizontal and vertical layouts, and adjust size, text, hand labels, and settings icons. Preferences are saved per character. The interface follows your client language across 11 locales, with English fallback.
 
-## Clear weapon status
+Apply effects with your own clicks or key presses. Change assignments and create action bar macros out of combat. Blizzard’s item restrictions and replacement confirmations still apply.
 
-- A neutral green border means the weapon poison is healthy.
-- An orange border and glow mean the poison or weapon stone is running low on time, or a poison is running low on charges.
-- A red border and `MISSING` mean the weapon has no temporary enchant.
-- Choose both weapon icons, main hand only, or off hand only in settings.
-- Active sharpening stones and weightstones show their own icon, name, and remaining time with a neutral gray border until the low-time warning turns it orange. Click assignments also offer individual stones with client-specific durations. Warriors and other classes can use stones.
-- Disable "Show MH/OH labels" under Appearance to hide the hand labels while keeping timers and charges visible.
-- The default warning thresholds are below 3 minutes or below 10 charges.
-- Both warning thresholds are fully configurable.
-
-## Focused configuration
-
-- Configure Left, Right, and Middle Click independently.
-- Choose horizontal or vertical button layout.
-- Adjust the scale.
-- Move and lock the paired buttons.
-- Open settings from the small gear, the optional draggable green `SP` minimap button, or `/sp`. Hide the gear independently with the "Show settings icon" option.
-- No additional addon installation is required. When another addon supplies LibDBIcon and LibDataBroker, the launcher uses them for compatibility with minimap collectors such as Leatrix Plus.
-
-## Commands
-
-- `/sp` opens settings.
-- `/sp move` unlocks the button pair.
-- `/sp lock` saves its position.
-- `/sp reset` restores defaults after confirmation.
-- `/sp api` prints a short client compatibility report.
-
-## Compatibility
-
-SimplePoisons supports WoW Classic Era, Classic Hardcore, and Burning Crusade Classic 2.5.6. TBC support includes Instant Poison VII, Deadly Poison VI and VII, Wound Poison V, and Anesthetic Poison. Separate WoW Forever 1.60.1 support remains beta pending live server testing and uses its modern temporary-enchant API.
-
-Poison and stone application always require a real mouse click. SimplePoisons does not automate gameplay, suppress Blizzard errors, or bypass poison replacement confirmations.
+Have a question or found an issue? Include your WoW client, the SimplePoisons version, and the item or binding you were using in the [CurseForge comments](https://www.curseforge.com/wow/addons/simple-poisons/comments).

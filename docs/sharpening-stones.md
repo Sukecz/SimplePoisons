@@ -77,8 +77,14 @@ Missing TBC/Forever variants returned HTTP 404. Relevant examples:
 [Adamantite 2713](https://www.wowhead.com/tbc/spell=29453/sharpen-blade),
 [Blackfathom 7098](https://www.wowhead.com/classic/spell=430392/sharpen-weapon-hit).
 
-Grinding stones (crafting reagents), oils, and the Forever Sharpening Wheel
+Grinding stones (crafting reagents), oils other than Frost Oil, and the Forever Sharpening Wheel
 (a camping object) remain outside the selectable stone catalog.
+
+## Frost Oil
+
+Frost Oil (item 3829, enchant 26) is a manual choice for either weapon. It lasts
+30 minutes in all supported clients. The stone Auto options continue to select
+by flat damage. [Classic Era spell](https://www.wowhead.com/classic/spell=3595/frost-oil) · [TBC spell](https://www.wowhead.com/tbc/spell=3595/frost-oil) · [Forever spell](https://foreverdb.net/spell/3595).
 
 
 ## Weightstones

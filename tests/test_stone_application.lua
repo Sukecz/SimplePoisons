@@ -18,11 +18,12 @@ local rows = {
     { 484, 7965, 1800 }, { 1703, 12643, 1800 },
     { 2954, 28420, 3600 }, { 2955, 28421, 3600 },
     { 2684, 23122, 3600 }, { 2712, 23528, 3600 }, { 2713, 23529, 3600 },
+    { 26, 3829, 1800, 1800 },
 }
 for _, project in ipairs({ 2, 5, 18 }) do
     WOW_PROJECT_ID = project
     ns.Database:Initialize({})
-    assert(#ns.SharpeningData:GetOptions() == (project == 5 and 18 or 14))
+    assert(#ns.SharpeningData:GetOptions() == (project == 5 and 19 or 15))
     assert(not ns.ApplicationData:GetAvailableItem("instant"), "Warriors cannot bind poisons")
     for _, row in ipairs(rows) do
         local key, id = "stone:" .. row[1], row[2]
@@ -30,7 +31,7 @@ for _, project in ipairs({ 2, 5, 18 }) do
         assert(ns.Database:SetClick("LeftButton", key) == valid)
         if valid then
             assert(ns.SharpeningData:GetDuration(ns.SharpeningData:GetChoice(key))
-                == (project == 5 and 3600 or row[3]))
+                == (project == 5 and (row[4] or 3600) or row[3]))
             counts[id] = 5
             for _, click in ipairs({ "LeftButton", "RightButton", "MiddleButton" }) do
                 assert(ns.Database:SetClick(click, key))
@@ -47,6 +48,13 @@ for _, project in ipairs({ 2, 5, 18 }) do
             assert(not ns.ApplicationData:GetAvailableItem(key))
         end
     end
+    counts[3829], levels[3829], level = 1, 30, 29
+    assert(not ns.ApplicationData:GetAvailableItem("stone:26"))
+    level = 30
+    assert(ns.ApplicationData:GetAvailableItem("stone:26") == 3829)
+    assert(not ns.ApplicationData:GetAvailableItem("stone:auto"))
+    assert(not ns.ApplicationData:GetAvailableItem("weight:auto"))
+    counts[3829], level = 0, 70
 end
 WOW_PROJECT_ID = 18
 counts[287980], counts[18262] = 5, 5
@@ -64,8 +72,8 @@ counts[238241] = 5
 assert(ns.ApplicationData:GetAvailableItem("stone:2684") == 238241)
 assert(ns.ApplicationData:IsAvailableChoice("stone:7098"))
 assert(ns.SharpeningData:GetDuration(ns.SharpeningData:GetChoice("stone:7098")) == 1800)
-assert(#ns.SharpeningData:GetOptions() == 15)
-print("Stone application: full Era/TBC/Forever catalog, durations, aliases, Warrior, all clicks and hands passed")
+assert(#ns.SharpeningData:GetOptions() == 16)
+print("Stone and Frost Oil application: Era/TBC/Forever durations, aliases, all clicks and hands passed")
 
 -- Mixed bags: max flat damage ignores situational crit/undead/BFD stones.
 C_Seasons, Enum = nil, nil
@@ -119,6 +127,38 @@ assert(not ns.ApplicationData:GetAvailableItem("weight:auto"), "never substitute
 assert(ns.ApplicationData:GetItemLabel("weight:auto", 28421) == "Adamantite Weightstone")
 print("Weightstone auto: all clients, persistence, level and stock fallback passed")
 
+-- Export can select an item in advance while regular application still needs stock.
+GetInventoryItemID = function(_, slot) return slot == 16 and 100 or 101 end
+GetItemInfoInstant = function(id)
+    return id, nil, nil, nil, nil, 2, id == 100 and 7 or 4
+end
+levels[12404], levels[7964] = 35, 25
+for _, project in ipairs({ 2, 5, 18 }) do
+    WOW_PROJECT_ID, level, counts = project, 70, {}
+    assert(ns.ApplicationData:GetActionBarItem("stone:1643", 16) == 12404)
+    assert(ns.ApplicationData:GetActionBarItem("stone:26", 17) == 3829)
+    assert(ns.ApplicationData:GetActionBarItem("stone:2506", 17) == (project == 18 and 287980 or 18262))
+    assert(ns.ApplicationData:GetActionBarItem("stone:auto", 16) == (project == 5 and 23529 or 12404))
+    assert(ns.ApplicationData:GetActionBarItem("stone:auto", 17) == (project == 5 and 28421 or 12643))
+    assert(ns.ApplicationData:GetActionBarItem("weight:auto", 17) == (project == 5 and 28421 or 12643))
+    assert(not ns.ApplicationData:GetAvailableItem("stone:1643", 16))
+    assert(not ns.ApplicationData:GetAvailableItem("stone:auto", 17))
+    assert(not ns.ApplicationData:GetActionBarItem("instant", 16), "non-Rogues cannot export poison macros")
+end
+counts = { [7964] = 2, [7965] = 2, [18262] = 1 }
+assert(ns.ApplicationData:GetActionBarItem("stone:auto", 16) == 7964)
+assert(ns.ApplicationData:GetActionBarItem("stone:auto", 17) == 7965)
+assert(ns.ApplicationData:GetActionBarItem("stone:2506", 17) == 18262, "export the stocked variant first")
+counts, level = {}, 25
+assert(ns.ApplicationData:GetActionBarItem("stone:auto", 16) == 7964)
+assert(ns.ApplicationData:GetActionBarItem("stone:auto", 17) == 7965)
+assert(ns.ApplicationData:GetActionBarItem("stone:1643", 16) == 12404, "an explicit choice can be prepared early")
+GetInventoryItemID = function() return nil end
+assert(not ns.ApplicationData:GetActionBarItem("stone:auto", 17), "Auto needs an identifiable weapon")
+assert(ns.ApplicationData:GetActionBarItem("stone:26", 17) == 3829, "an explicit oil works without an equipped weapon")
+WOW_PROJECT_ID = 2
+assert(not ns.ApplicationData:GetActionBarItem("stone:2713", 16), "TBC-only items cannot be exported in Era")
+
 -- Only Rogues can see or persist poison selections; old Warrior defaults migrate.
 for _, class in ipairs({ "WARRIOR", "PALADIN", "HUNTER", "SHAMAN", "DRUID", "MAGE" }) do
     UnitClass = function() return class, class end
@@ -133,6 +173,11 @@ for _, class in ipairs({ "WARRIOR", "PALADIN", "HUNTER", "SHAMAN", "DRUID", "MAG
     end
 end
 UnitClass = function() return "Rogue", "ROGUE" end
+level = 50
+levels[8928], levels[8927] = 60, 50
+assert(ns.ApplicationData:GetActionBarItem("instant", 16) == 8927)
+counts[6947] = 1
+assert(ns.ApplicationData:GetActionBarItem("instant", 16) == 6947, "existing stock takes priority over an empty higher rank")
 ns.Database:Initialize({})
 assert(ns.Database:GetClick("LeftButton") == "instant")
 assert(ns.Database:SetClick("LeftButton", "deadly"))
@@ -143,3 +188,4 @@ for _, option in ipairs(ns.ApplicationData:GetOptions()) do
 end
 assert(poisonSeen and stoneSeen, "Rogues retain both poisons and stones")
 print("Class choices: non-Rogues see stones only, old defaults migrate, Rogue poisons preserved")
+print("Action bar items: empty bags, both hands, Auto, stocked variants, class and level eligibility passed")

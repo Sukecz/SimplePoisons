@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.3
+
+- Drag an assignment’s **MH** or **OH** icon from the **Action bar** column to a WoW action slot. Use that slot’s existing keyboard or gamepad binding. Set up macros with empty bags and keep them on the bar as your stock changes.
+- Select and track **Frost Oil**. In Forever, the weapon button can show its remaining time alongside an active poison when the client reports both effects.
+- Choose the secondary timer’s normal color under **Appearance → Stone / oil bar color**. The bar uses orange when the effect runs low.
+- Keep open assignment previews and tooltips up to date as stock and weapon effects change. Show **NO WEAPON** for a shield with no active temporary enhancement in manual two-hand display.
+
 ## 0.4.2
 
 - Show one button per equipped weapon by default. A two-handed weapon or a weapon paired with a shield shows one button. Equipment changes made in combat update the layout when combat ends.

@@ -23,6 +23,7 @@ ns.Defaults = {
     soundAlerts = false,
     reminderVolume = 100,
     healthyPoisonOpacity = 100,
+    stoneBarColor = { r = 0.35, g = 0.76, b = 1 },
     scale = 1.0,
     textSize = 13,
     orientation = "HORIZONTAL",
