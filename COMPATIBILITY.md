@@ -39,9 +39,14 @@ The complete catalog is covered by `tests/test_poison_data.lua`.
 - Era and Forever: Instant I-VI, Deadly I-V, Crippling I-II, Wound I-IV,
   and Mind-numbing I-III.
 - TBC additionally has Instant VII, Deadly VI-VII, Wound V, and Anesthetic I.
-- Duration and charges come from the client API, not catalog constants. For
-  example, Instant VI currently has 115 charges in Era and 175 in Forever;
-  TBC poisons last one hour without charges.
+- Duration and charges come from the client API. TBC poisons last one hour
+  without charges.
+
+The Forever Phase 1 audit (client 1.60.1.71346, December 2026) found the same 20
+item and enchant mappings. The December 7 hotfix raised Deadly Poison damage
+by 35% and Instant Poison damage by 20%.
+[Forever Rogue spellbook](https://www.wowhead.com/forever/changes/spellbook/rogue/deadly-poison) ·
+[Blizzard hotfixes](https://worldofwarcraft.blizzard.com/en-us/news/24315281).
 
 Reference records: [Era Instant VI](https://www.wowhead.com/classic/item=8928),
 [Forever Instant VI](https://www.wowhead.com/forever/spell=11340),
@@ -52,7 +57,8 @@ Forever API signatures and secure macro support were checked in Blizzard's
 ## Weapon stone catalog audit (2026-11-06)
 
 The [complete catalog and duration sources](docs/sharpening-stones.md) cover
-Era/Hardcore, TBC, Forever's additional Elemental item, SoD variants, and Frost Oil.
+Era/Hardcore, TBC, Forever's additional Rough and Elemental items, SoD variants,
+and Frost Oil.
 `SharpeningData.lua` owns stone data; `ApplicationData.lua` combines click
 choices without changing poison rank selection. Stone clicks have no Rogue
 class restriction. The existing hardware-click macros target inventory slot

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.4
+
+- Support the additional Rough Sharpening Stone item in WoW Forever. The existing Rough Sharpening Stone assignment and Weapon Stone Auto both recognize it in your bags.
+- In WoW Forever, action bar macros created with empty bags now use the standard Rough or Elemental Sharpening Stone item. Recreate an existing macro if it points to a different variant than the item you carry.
+
 ## 0.4.3
 
 - Drag an assignment’s **MH** or **OH** icon from the **Action bar** column to a WoW action slot. Use that slot’s existing keyboard or gamepad binding. Set up macros with empty bags and keep them on the bar as your stock changes.

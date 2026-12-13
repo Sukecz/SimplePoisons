@@ -5,12 +5,12 @@ ns.SharpeningData = SharpeningData
 
 -- Item/enchant mappings and per-client durations: docs/sharpening-stones.md.
 SharpeningData.enchants = {
-    [40] = { itemID = 2862, label = "Rough Sharpening Stone", icon = "INV_Stone_SharpeningStone_01" },
+    [40] = { itemID = 2862, foreverItemID = 287978, label = "Rough Sharpening Stone", icon = "INV_Stone_SharpeningStone_01" },
     [13] = { itemID = 2863, label = "Coarse Sharpening Stone", icon = "INV_Stone_SharpeningStone_02" },
     [14] = { itemID = 2871, label = "Heavy Sharpening Stone", icon = "INV_Stone_SharpeningStone_03" },
     [483] = { itemID = 7964, label = "Solid Sharpening Stone", icon = "INV_Stone_SharpeningStone_04" },
     [1643] = { itemID = 12404, label = "Dense Sharpening Stone", icon = "INV_Stone_SharpeningStone_05" },
-    [2506] = { itemID = 18262, label = "Elemental Sharpening Stone", icon = "INV_Stone_02" },
+    [2506] = { itemID = 18262, foreverItemID = 287980, label = "Elemental Sharpening Stone", icon = "INV_Stone_02" },
     [2684] = { itemID = 23122, label = "Consecrated Sharpening Stone", icon = "INV_Stone_SharpeningStone_02" },
     [2712] = { itemID = 23528, label = "Fel Sharpening Stone", icon = "INV_Stone_SharpeningStone_06", tbcOnly = true },
     [2713] = { itemID = 23529, label = "Adamantite Sharpening Stone", icon = "INV_Stone_SharpeningStone_07", tbcOnly = true },
@@ -67,9 +67,9 @@ function SharpeningData:GetChoice(key)
     return stone
 end
 
-function SharpeningData:GetItemIDs(stone)
-    if stone.itemID == 18262 and ns.ApiCompat:IsForever() then
-        return { 287980, 18262 }
+function SharpeningData:GetItemIDs(stone, standardForeverItem)
+    if not standardForeverItem and stone.foreverItemID and ns.ApiCompat:IsForever() then
+        return { stone.foreverItemID, stone.itemID }
     elseif stone.itemID == 23122 and ns.ApiCompat:IsSoD() then
         return { 238241, 23122 }
     end
@@ -98,7 +98,7 @@ function SharpeningData:GetAvailableItem(key, slotID, allowUnowned)
     end
     local stone = self:GetChoice(key)
     if stone then
-        for _, itemID in ipairs(self:GetItemIDs(stone)) do
+        for _, itemID in ipairs(self:GetItemIDs(stone, allowUnowned)) do
             if (allowUnowned or ns.ApiCompat:GetItemCount(itemID) > 0) and ns.ApiCompat:MeetsItemLevel(itemID) then
                 return itemID
             end

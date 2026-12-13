@@ -2,7 +2,7 @@
 ## Title: SimplePoisons
 ## Notes: Track and apply poisons, stones, and Frost Oil with weapon timers, alerts, and action bar macros.
 ## Author: SimplePoisons Authors
-## Version: 0.4.3
+## Version: 0.4.4
 ## X-Curse-Project-ID: 1660559
 ## OptionalDeps: LibDataBroker-1.1, LibDBIcon-1.0
 ## SavedVariablesPerCharacter: SimplePoisonsDB

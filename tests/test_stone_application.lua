@@ -63,7 +63,21 @@ levels[287980], level = 50, 49
 assert(ns.ApplicationData:GetAvailableItem("stone:2506") == 18262, "metadata excludes an ineligible variant")
 levels[287980] = nil
 assert(ns.ApplicationData:GetAvailableItem("stone:2506") == 287980, "cold cache retains hardware click")
+counts[287978] = 3
+ns.ApplicationData:RequestItemData()
+assert(ns.ApplicationData:IsSupportedItem(287978))
+assert(ns.ApplicationData:GetAvailableItem("stone:40") == 287978)
+assert(ns.ApplicationData:GetAvailableItem("stone:auto") == 287978)
+assert(ns.ApplicationData:GetActionBarItem("stone:40", 16) == 287978)
+assert(ns.ApplicationData:GetItemLabel("stone:auto", 287978) == "Rough Sharpening Stone")
+assert(ns.Database:SetClick("LeftButton", "stone:40"))
+local attrs = {}
+ns.SecureActions:ConfigureButton({ slotID = 16, SetAttribute = function(_, k, v) attrs[k] = v end })
+assert(attrs.macrotext1 == "/use item:287978\n/use 16")
 WOW_PROJECT_ID = 2
+ns.ApplicationData:RequestItemData()
+assert(not ns.ApplicationData:IsSupportedItem(287978))
+assert(not ns.ApplicationData:GetAvailableItem("stone:40"))
 assert(ns.ApplicationData:GetAvailableItem("stone:2506") == 18262, "Forever ID must not leak into Era")
 assert(not ns.ApplicationData:IsAvailableChoice("stone:7098"), "SoD stone must not appear on normal Era/Forever")
 Enum = { SeasonID = { SeasonOfDiscovery = 2 } }
@@ -137,7 +151,8 @@ for _, project in ipairs({ 2, 5, 18 }) do
     WOW_PROJECT_ID, level, counts = project, 70, {}
     assert(ns.ApplicationData:GetActionBarItem("stone:1643", 16) == 12404)
     assert(ns.ApplicationData:GetActionBarItem("stone:26", 17) == 3829)
-    assert(ns.ApplicationData:GetActionBarItem("stone:2506", 17) == (project == 18 and 287980 or 18262))
+    assert(ns.ApplicationData:GetActionBarItem("stone:2506", 17) == 18262)
+    assert(ns.ApplicationData:GetActionBarItem("stone:40", 16) == 2862)
     assert(ns.ApplicationData:GetActionBarItem("stone:auto", 16) == (project == 5 and 23529 or 12404))
     assert(ns.ApplicationData:GetActionBarItem("stone:auto", 17) == (project == 5 and 28421 or 12643))
     assert(ns.ApplicationData:GetActionBarItem("weight:auto", 17) == (project == 5 and 28421 or 12643))
@@ -153,6 +168,8 @@ counts, level = {}, 25
 assert(ns.ApplicationData:GetActionBarItem("stone:auto", 16) == 7964)
 assert(ns.ApplicationData:GetActionBarItem("stone:auto", 17) == 7965)
 assert(ns.ApplicationData:GetActionBarItem("stone:1643", 16) == 12404, "an explicit choice can be prepared early")
+levels[2863], levels[2871], level = 5, 15, 1
+assert(ns.ApplicationData:GetActionBarItem("stone:auto", 16) == 2862)
 GetInventoryItemID = function() return nil end
 assert(not ns.ApplicationData:GetActionBarItem("stone:auto", 17), "Auto needs an identifiable weapon")
 assert(ns.ApplicationData:GetActionBarItem("stone:26", 17) == 3829, "an explicit oil works without an equipped weapon")

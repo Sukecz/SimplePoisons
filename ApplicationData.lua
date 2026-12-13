@@ -39,7 +39,8 @@ function ApplicationData:GetActionBarItem(key, slotID)
 
     local stones = ns.SharpeningData
     local selected = stones:GetChoice(key)
-    if selected then return stones:GetItemIDs(selected)[1] end
+    -- Export the standard Forever item when no eligible variant is in the bags.
+    if selected then return stones:GetItemIDs(selected, true)[1] end
     if stones:IsAvailableChoice(key) then
         return stones:GetAvailableItem(key, slotID, true)
     end
@@ -57,7 +58,11 @@ function ApplicationData:GetItemLabel(key, itemID)
     local stone = ns.SharpeningData:GetChoice(key)
     if key == ns.SharpeningData.AUTO_KEY or key == ns.SharpeningData.WEIGHT_AUTO_KEY then
         for _, candidate in pairs(ns.SharpeningData.enchants) do
-            if candidate.itemID == itemID then stone = candidate; break end
+            for _, candidateID in ipairs(ns.SharpeningData:GetItemIDs(candidate)) do
+                if candidateID == itemID then
+                    return ns.ApiCompat:GetItemName(itemID) or candidate.label
+                end
+            end
         end
     end
     if stone then
@@ -79,7 +84,7 @@ function ApplicationData:GetPreview(key, slotID)
     local stone = ns.SharpeningData:GetChoice(key)
     if not itemID then
         if stone then
-            itemID = ns.SharpeningData:GetItemIDs(stone)[1]
+            itemID = ns.SharpeningData:GetItemIDs(stone, true)[1]
         elseif key == ns.SharpeningData.AUTO_KEY or key == ns.SharpeningData.WEIGHT_AUTO_KEY then
             local weight = key == ns.SharpeningData.WEIGHT_AUTO_KEY
                 or ns.ApiCompat:GetWeaponStoneKind(slotID or 16) == "weight"

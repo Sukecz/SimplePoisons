@@ -9,6 +9,7 @@ remaining time, including after reload. No timer is reconstructed from a click.
 | Stone | Item ID | Enchant ID | Era / Hardcore | TBC | Forever |
 | --- | --- | --- | --- | --- | --- |
 | Rough | 2862 | 40 | 30 min | 60 min | 30 min |
+| Rough (additional Forever item) | 287978 | 40 | — | — | 30 min |
 | Coarse | 2863 | 13 | 30 min | 60 min | 30 min |
 | Heavy | 2871 | 14 | 30 min | 60 min | 30 min |
 | Solid | 7964 | 483 | 30 min | 60 min | 30 min |
@@ -25,9 +26,18 @@ Normal Era and Forever choices are Rough through Consecrated. TBC also offers
 Fel and Adamantite. Blackfathom is selectable only when the client reports an
 active Season of Discovery; its effect is limited to Blackfathom Deeps.
 Existing monitoring still recognizes its enchant wherever it is reported.
-SoD Consecrated and Forever Elemental prefer the additional ID when stocked,
-then accept the original item ID. Equal-effect variants share one selection;
-explicit choices never substitute another strength.
+SoD Consecrated and Forever Rough and Elemental prefer the additional ID when
+stocked and usable, with the original ID as a fallback. Each pair shares one
+selection and one enchant ID. In Forever, an action bar macro created with
+empty bags uses the standard item ID.
+
+The Forever Phase 1 build 1.60.1.71346 links both Rough items to spell 2828 and
+both Elemental items to spell 22756. Auction scans confirm the availability of
+the crafted Elemental item 18262 in December. The alternate Rough and Elemental
+IDs are present in client data, with live acquisition unverified.
+[Client spell effects](https://wago.tools/db2/SpellEffect?build=1.60.1.71346) ·
+[Rough 287978](https://www.wowhead.com/forever/item=287978/rough-sharpening-stone) ·
+[Elemental 18262 auction scans](https://patchvaultapp.com/forever/auction/item/18262-elemental-sharpening-stone/).
 
 The separate `Weapon Stone (Auto: max damage)` choice selects Adamantite,
 Fel, Dense, Solid, Heavy, Coarse, then Rough, using the first stocked item that

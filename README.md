@@ -24,6 +24,8 @@ Hold the left mouse button on **MH** or **OH** in an assignment’s **Action bar
 
 The addon creates a character macro and reuses an identical entry when you pick it up again. You can set it up with empty bags. The macro prefers a usable item you already carry and otherwise uses the selected item or highest eligible rank. Once on the bar, it keeps that item as your stock changes. Drag a new macro to switch ranks. Create macros and change assignments out of combat.
 
+In Forever, a new macro for Rough or Elemental Sharpening Stone uses the standard crafted item when neither variant is in your bags. To switch variants, create the macro again with only the desired variant in your bags.
+
 ## Tracking and warnings
 
 The button shows the effect icon, remaining time, and poison charges where supported by the client. A green border marks a healthy poison. Orange marks a low effect, red **MISSING** means there is no temporary enhancement, and gray marks a healthy stone or oil or an unidentified temporary enchant. Hover for the active effect and the exact items and stock assigned to the weapon button.
