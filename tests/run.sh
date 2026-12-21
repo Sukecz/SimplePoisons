@@ -32,9 +32,9 @@ diff -u \
 grep -qx '## Interface: 11509' SimplePoisons.toc
 grep -qx '## Interface: 20506' SimplePoisons_TBC.toc
 grep -qx '## Interface: 16001' SimplePoisons_Camelot.toc
-grep -Fxq '## Version: 0.4.4' SimplePoisons.toc
-grep -Fxq '## Version: 0.4.4' SimplePoisons_TBC.toc
-grep -Fxq '## Version: 0.4.4' SimplePoisons_Camelot.toc
+grep -Fxq '## Version: 0.4.5' SimplePoisons.toc
+grep -Fxq '## Version: 0.4.5' SimplePoisons_TBC.toc
+grep -Fxq '## Version: 0.4.5' SimplePoisons_Camelot.toc
 grep -qx '## X-Curse-Project-ID: 1660559' SimplePoisons.toc
 grep -qx '## X-Curse-Project-ID: 1660559' SimplePoisons_TBC.toc
 grep -qx '## X-Curse-Project-ID: 1660559' SimplePoisons_Camelot.toc

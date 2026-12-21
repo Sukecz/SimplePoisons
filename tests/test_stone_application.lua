@@ -23,7 +23,7 @@ local rows = {
 for _, project in ipairs({ 2, 5, 18 }) do
     WOW_PROJECT_ID = project
     ns.Database:Initialize({})
-    assert(#ns.SharpeningData:GetOptions() == (project == 5 and 19 or 15))
+    assert(#ns.SharpeningData:GetOptions() == (project == 5 and 19 or project == 18 and 23 or 15))
     assert(not ns.ApplicationData:GetAvailableItem("instant"), "Warriors cannot bind poisons")
     for _, row in ipairs(rows) do
         local key, id = "stone:" .. row[1], row[2]
@@ -57,6 +57,32 @@ for _, project in ipairs({ 2, 5, 18 }) do
     counts[3829], level = 0, 70
 end
 WOW_PROJECT_ID = 18
+UnitClass = function() return "Mage", "MAGE" end
+for _, row in ipairs({
+    { 2623, 20744 }, { 2626, 20746 }, { 2627, 20750 }, { 2628, 20749 },
+    { 2685, 23123 }, { 2624, 20745 }, { 2625, 20747 }, { 2629, 20748 },
+}) do
+    local enchant, id = unpack(row)
+    local key = "stone:" .. enchant
+    assert(ns.Database:SetClick("LeftButton", key))
+    assert(ns.Database:Initialize(SimplePoisonsDB).clicks.LeftButton == key)
+    assert(ns.ApplicationData:GetActionBarItem(key, 16) == id)
+    local oil = ns.SharpeningData:GetChoice(key)
+    assert(ns.SharpeningData:GetDuration(oil) == (id == 23123 and 3600 or 1800))
+    counts[id] = 1
+    assert(not ns.ApplicationData:GetAvailableItem("stone:auto"))
+    for _, slot in ipairs({ 16, 17 }) do
+        local attrs = {}
+        ns.SecureActions:ConfigureButton({ slotID = slot, SetAttribute = function(_, k, v) attrs[k] = v end })
+        assert(attrs.macrotext1 == string.format("/use item:%d\n/use %d", id, slot))
+    end
+    counts[id] = 0
+    assert(not ns.ApplicationData:GetAvailableItem(key))
+end
+counts[287979] = 1
+assert(ns.ApplicationData:GetActionBarItem("stone:2626", 16) == 287979)
+assert(ns.ApplicationData:GetAvailableItem("stone:2626") == 287979)
+UnitClass = function() return "Warrior", "WARRIOR" end
 counts[287980], counts[18262] = 5, 5
 assert(ns.ApplicationData:GetAvailableItem("stone:2506") == 287980)
 levels[287980], level = 50, 49

@@ -140,3 +140,22 @@ item-data event arrives. No polling or optimistic enchant countdown is added.
 Explicit stone choices retain their exact item; Blizzard validates each click.
 Live application, replacement confirmations and server behavior still need
 verification in each client.
+
+## WoW Forever caster oils (1.60.1.71542)
+
+Cross-checked ItemXItemEffect and ItemEffect against [SpellEffect](https://wago.tools/db2/SpellEffect?build=1.60.1.71542)
+and [SpellItemEnchantment](https://wago.tools/db2/SpellItemEnchantment?build=1.60.1.71542).
+These are manual choices. The two Lesser Wizard Oil items share spell 25119.
+
+| Oil | Item | Spell | Enchant | Minutes |
+| --- | --- | --- | --- | --- |
+| Minor Wizard Oil | 20744 | 25117 | 2623 | 30 |
+| Lesser Wizard Oil | 20746, 287979 | 25119 | 2626 | 30 |
+| Wizard Oil | 20750 | 25121 | 2627 | 30 |
+| Brilliant Wizard Oil | 20749 | 25122 | 2628 | 30 |
+| Blessed Wizard Oil | 23123 | 28898 | 2685 | 60 |
+| Minor Mana Oil | 20745 | 25118 | 2624 | 30 |
+| Lesser Mana Oil | 20747 | 25120 | 2625 | 30 |
+| Brilliant Mana Oil | 20748 | 25123 | 2629 | 30 |
+
+Forever auction listings confirmed 20744, 20745, 20746, 20747 and 20750 on 2026-12-21. Current acquisition of the other items remains unverified.

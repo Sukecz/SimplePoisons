@@ -10,6 +10,8 @@ local expected = {
     { 19, 3239 }, { 20, 3240 }, { 21, 3241 }, { 484, 7965 },
     { 1703, 12643 }, { 2954, 28420 }, { 2955, 28421 },
     { 26, 3829 },
+    { 2623, 20744, true }, { 2626, 20746, true }, { 2627, 20750, true }, { 2628, 20749, true },
+    { 2685, 23123, true }, { 2624, 20745, true }, { 2625, 20747, true }, { 2629, 20748, true },
 }
 GetInventoryItemID = function() return 12345 end
 GetInventoryItemTexture = function(slot) return "weapon" end
@@ -18,11 +20,13 @@ GetItemCount = function() error("stone detection must not depend on bags") end
 IsUsableItem = function() error("stone detection must not depend on usability") end
 WOW_PROJECT_BURNING_CRUSADE_CLASSIC = 5
 
-for _, project in ipairs({ 2, 5, 99 }) do
+WOW_PROJECT_CAMELOT = 18
+for _, project in ipairs({ 2, 5, 99, 18 }) do
     WOW_PROJECT_ID = project
     for _, row in ipairs(expected) do
         local enchant, item = unpack(row)
         local available = project == 5 or (enchant ~= 2712 and enchant ~= 2713 and enchant ~= 2954 and enchant ~= 2955)
+        if row[3] then available = project == 18 end
         for _, api in ipairs({ "legacy", "paperDoll", "item" }) do
             C_Item, C_PaperDollInfo, Enum = nil, nil, nil
             GetWeaponEnchantInfo = function()
@@ -65,11 +69,12 @@ end
 WOW_PROJECT_ID = 5
 GetItemIcon = function() return nil end
 for _, row in ipairs(expected) do
+    WOW_PROJECT_ID = row[3] and 18 or 5
     local stone = ns.SharpeningData:GetByEnchantID(row[1])
     assert(ns.SharpeningData:GetIcon(stone) == "Interface\\Icons\\" .. stone.icon)
     assert(not ns.PoisonData:IsValidFamily(stone.label))
 end
 assert(not ns.SharpeningData:GetByEnchantID(nil))
-assert(not ns.SharpeningData:GetByEnchantID(2626), "other oils are not tracked as known enhancements")
+assert(not ns.SharpeningData:GetByEnchantID(7099), "Blackfathom Mana Oil is SoD-specific")
 assert(not ns.SharpeningData:GetByEnchantID(1900), "permanent enchants are not sharpening stones")
-print("Stones and Frost Oil: three APIs, both hands, empty bags and icon fallbacks passed")
+print("Stones and oils: three APIs, both hands, empty bags and icon fallbacks passed")

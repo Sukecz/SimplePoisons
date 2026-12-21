@@ -23,11 +23,20 @@ SharpeningData.enchants = {
     [2954] = { itemID = 28420, label = "Fel Weightstone", icon = "INV_Stone_WeightStone_06", tbcOnly = true },
     [2955] = { itemID = 28421, label = "Adamantite Weightstone", icon = "INV_Stone_WeightStone_07", tbcOnly = true },
     [26] = { itemID = 3829, label = "Frost Oil", icon = "INV_Potion_20", duration = 1800 },
+    [2623] = { itemID = 20744, label = "Minor Wizard Oil", icon = "INV_Poison_MindNumbing", foreverOnly = true },
+    [2626] = { itemID = 20746, foreverItemID = 287979, label = "Lesser Wizard Oil", icon = "INV_Potion_103", foreverOnly = true },
+    [2627] = { itemID = 20750, label = "Wizard Oil", icon = "INV_Potion_104", foreverOnly = true },
+    [2628] = { itemID = 20749, label = "Brilliant Wizard Oil", icon = "INV_Potion_105", foreverOnly = true },
+    [2685] = { itemID = 23123, label = "Blessed Wizard Oil", icon = "INV_Potion_26", foreverOnly = true, duration = 3600 },
+    [2624] = { itemID = 20745, label = "Minor Mana Oil", icon = "INV_Potion_98", foreverOnly = true },
+    [2625] = { itemID = 20747, label = "Lesser Mana Oil", icon = "INV_Potion_99", foreverOnly = true },
+    [2629] = { itemID = 20748, label = "Brilliant Mana Oil", icon = "INV_Potion_100", foreverOnly = true },
 }
 
 function SharpeningData:GetByEnchantID(enchantID)
     local stone = self.enchants[tonumber(enchantID)]
-    if stone and (not stone.tbcOnly or ns.ApiCompat:IsTBC()) then
+    if stone and (not stone.foreverOnly or ns.ApiCompat:IsForever())
+        and (not stone.tbcOnly or ns.ApiCompat:IsTBC()) then
         return stone
     end
     return nil
@@ -44,13 +53,14 @@ end
 
 -- Explicit choices retain their strength; auto mode follows flat weapon damage.
 SharpeningData.order = { 40, 13, 14, 483, 1643, 2506, 2684, 2712, 2713, 7098,
-    19, 20, 21, 484, 1703, 2954, 2955, 26 }
+    19, 20, 21, 484, 1703, 2954, 2955, 26,
+    2623, 2626, 2627, 2628, 2685, 2624, 2625, 2629 }
 
 SharpeningData.AUTO_KEY = "stone:auto"
 SharpeningData.AUTO_LABEL = "Weapon Stone (Auto: max damage)"
 SharpeningData.WEIGHT_AUTO_KEY = "weight:auto"
 SharpeningData.WEIGHT_AUTO_LABEL = "Weightstone (Auto: max damage)"
--- Crit, restricted bonuses and Frost Oil's proc stay manual choices.
+-- Crit, restricted bonuses and oils stay manual choices.
 SharpeningData.autoOrder = { 2713, 2712, 1643, 483, 14, 13, 40 }
 SharpeningData.weightAutoOrder = { 2955, 2954, 1703, 484, 21, 20, 19 }
 

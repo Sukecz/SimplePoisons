@@ -2,14 +2,16 @@
 
 ![SimplePoisons](https://raw.githubusercontent.com/Sukecz/SimplePoisons/main/assets/logo-wide.png)
 
-Apply and track poisons, sharpening stones, weightstones, and Frost Oil with compact weapon buttons, adjustable alerts, and drag-and-drop action bar macros.
+Apply and track poisons, sharpening stones, weightstones, and weapon oils with compact weapon buttons, adjustable alerts, and drag-and-drop action bar macros.
+
+**WoW Forever caster oils** · Open **/sp → Assignments**, click an effect icon and select a Wizard Oil or Mana Oil. Select the exact rank you carry. Both Lesser Wizard Oil items share one choice. Availability depends on the current phase or event.
 
 **Supported clients** · WoW Forever, Classic Era, Classic Hardcore, and Burning Crusade Classic. No additional addons required. [Download on CurseForge](https://www.curseforge.com/wow/addons/simple-poisons)
 
 ## Quick start
 
 1. Type `/sp`. The gear, minimap button, and game’s AddOns settings also open the settings window.
-2. Under **Assignments**, click an effect icon to choose a poison, stone, or Frost Oil. Hover a choice for its item tooltip.
+2. Under **Assignments**, click an effect icon to choose a poison, stone, or oil. Hover a choice for its item tooltip.
 3. Choose how you want to apply it. Click the **MH** or **OH** weapon button with your configured mouse binding, use a direct shortcut, or place a macro on your action bar.
 
 ### Mouse and direct shortcuts
@@ -30,15 +32,15 @@ In Forever, a new macro for Rough or Elemental Sharpening Stone uses the standar
 
 The button shows the effect icon, remaining time, and poison charges where supported by the client. A green border marks a healthy poison. Orange marks a low effect, red **MISSING** means there is no temporary enhancement, and gray marks a healthy stone or oil or an unidentified temporary enchant. Hover for the active effect and the exact items and stock assigned to the weapon button.
 
-- The default low warning starts below **3 minutes** or **10 poison charges**. Stones and Frost Oil use the time threshold.
+- The default low warning starts below **3 minutes** or **10 poison charges**. Stones and oils use the time threshold.
 - **Play poison reminder** adds a spoken alert when a poison first runs low. Set the volume from 0% to 300% and use **Play** to try it.
 - **Healthy poison opacity** can dim healthy poison buttons down to 0%. They return to full visibility on hover or when an alert needs attention.
-- In Forever, when the client reports a stone or Frost Oil alongside a poison on the same weapon, the second effect appears as a bar inside the poison icon. Use **Appearance → Stone / oil bar color** to choose its normal color. Orange signals low time. Hover for the exact timer.
+- In Forever, when the client reports a stone or oil alongside a poison on the same weapon, the second effect appears as a bar inside the poison icon. Use **Appearance → Stone / oil bar color** to choose its normal color. Orange signals low time. Hover for the exact timer.
 - Use **Test display** to preview the weapon states and reminder on any class.
 
 ## Item selection and layout
 
-Rogues can choose poison families, stones, and Frost Oil. Warriors and other weapon users get the stone and Frost Oil options. Direct poison assignments use the highest eligible rank in your bags. **Weapon Stone (Auto: max damage)** chooses a stocked sharpening stone or weightstone for each equipped weapon. **Weightstone (Auto: max damage)** limits the selection to weightstones. Choose Frost Oil or a situational stone explicitly. The client supplies the live timers and validates item eligibility and replacement confirmations. [Item and enchant reference](https://github.com/Sukecz/SimplePoisons/blob/main/docs/sharpening-stones.md)
+All classes can choose stones and oils. Only Rogues can choose poisons. Direct poison assignments use the highest eligible rank in your bags. **Weapon Stone (Auto: max damage)** chooses a stocked sharpening stone or weightstone for each equipped weapon. **Weightstone (Auto: max damage)** limits the selection to weightstones. Choose an oil or a situational stone explicitly. The client supplies the live timers and validates item eligibility and replacement confirmations. [Item and enchant reference](https://github.com/Sukecz/SimplePoisons/blob/main/docs/sharpening-stones.md)
 
 Under **Appearance → Visible weapons**, **Automatic** shows one button per equipped weapon. A two-handed weapon or a weapon paired with a shield shows one button. **Both hands**, **Main hand only**, and **Off hand only** give you manual control. Use **Move Buttons**, drag the pair into place, and click **Save Position**. Orientation, scale, text size, hand labels, and the gear and minimap launchers are configurable. Settings are saved per character.
 

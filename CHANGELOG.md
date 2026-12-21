@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.5
+
+- WoW Forever players can now apply and track Wizard Oils and Mana Oils. Open **/sp → Assignments**, click an effect icon and choose the oil you carry. Use the weapon button, a shortcut or an action bar macro. The timer and low-time alert follow the effect on your weapon.
+- Both Lesser Wizard Oil items share one assignment. Brilliant and Blessed oils are supported when available.
+
 ## 0.4.4
 
 - Support the additional Rough Sharpening Stone item in WoW Forever. The existing Rough Sharpening Stone assignment and Weapon Stone Auto both recognize it in your bags.

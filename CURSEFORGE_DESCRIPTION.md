@@ -1,8 +1,10 @@
 # SimplePoisons
 
-**Apply and track poisons, sharpening stones, weightstones, and Frost Oil from compact weapon buttons.** See the effect on each weapon, how long it has left, and when it needs refreshing.
+**Apply and track poisons, sharpening stones, weightstones, and weapon oils from compact weapon buttons.** See the effect on each weapon, how long it has left, and when it needs refreshing.
 
-**For WoW Forever, Classic Era, Classic Hardcore, and Burning Crusade Classic.** Rogues can use poisons and weapon enhancements. Warriors and other weapon users can use stones and Frost Oil. No additional addons required.
+**WoW Forever caster oils** · Open **/sp → Assignments**, click an effect icon and select a Wizard Oil or Mana Oil. Select the exact rank you carry. Both Lesser Wizard Oil items share one choice. Availability depends on the current phase or event.
+
+**For WoW Forever, Classic Era, Classic Hardcore, and Burning Crusade Classic.** Rogues can use poisons and weapon enhancements. Warriors and other weapon users can use stones and oils. No additional addons required.
 
 ## Get started
 
@@ -18,14 +20,14 @@ Each weapon button shows the active effect, its remaining time, and poison charg
 
 - **Green** means your poison is healthy. **Orange** means time or poison charges are running low.
 - **Red / MISSING** means the weapon has no temporary enhancement. **Gray** marks a healthy stone or oil, or another temporary enchant.
-- **Forever** shows a second timer when a stone or Frost Oil is active alongside a poison on the same weapon. Set its normal color under **Appearance → Stone / oil bar color**. The bar turns orange when the secondary effect runs low.
+- **Forever** shows a second timer when a stone or oil is active alongside a poison on the same weapon. Set its normal color under **Appearance → Stone / oil bar color**. The bar turns orange when the secondary effect runs low.
 
 The default warning thresholds are **3 minutes** and **10 poison charges**. You can change both, turn on a spoken low-poison reminder, and preview the alerts with **Test display**. Set **Healthy poison opacity** down to 0% to see healthy-poison buttons only on hover or when an alert needs your attention.
 
 ## Choose what to apply
 
 - **Poisons** select the highest eligible rank you carry for the chosen poison family.
-- **Weapon Stone (Auto: max damage)** selects the strongest eligible flat-damage stone in your bags for the weapon in each hand. You can also choose a specific stone, a Weightstone-only Auto option, or Frost Oil.
+- **Weapon Stone (Auto: max damage)** selects the strongest eligible flat-damage stone in your bags for the weapon in each hand. You can also choose a specific stone, a Weightstone-only Auto option, or oil.
 
 ## Fit it to your UI
 

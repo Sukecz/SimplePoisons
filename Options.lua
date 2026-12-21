@@ -502,6 +502,7 @@ function Options:OpenPicker(index)
     local picker = self.picker
     self.pickerIndex = index
     local options = ns.ApplicationData:GetOptions()
+    picker:SetHeight(100 + math.ceil(#options / 5) * 80)
     for _, card in ipairs(picker.cards) do card:Hide() end
     for number, option in ipairs(options) do
         local card = picker.cards[number]

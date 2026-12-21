@@ -1031,6 +1031,12 @@ do
     end
 
     WOW_PROJECT_ID = WOW_PROJECT_CAMELOT
+    ns.Options:OpenPicker(1)
+    local picker = ns.Options.picker
+    local last = picker.cards[#ns.ApplicationData:GetOptions()]
+    assert(last.value == "stone:2629" and -last.point[3] + last.height <= picker.height)
+    last.scripts.OnClick(last)
+    assert(ns.Database:GetSlots()[1].choice == "stone:2629")
     Enum = { WeaponSlot = { MainHand = 0, OffHand = 1 },
         ItemEnchantType = { Permanent = 1, Temporary = 2, Imbue = 3 } }
     local function poison(time, charges)
